@@ -1,0 +1,458 @@
+{
+  "languages": [
+    { "code": "en-IN", "label": "English", "sublabel": "Simple English", "speaker": "simran_en_edtech" },
+    { "code": "hi-IN", "label": "हिन्दी", "sublabel": "Hindi · Regional", "speaker": "ritu_hi_edtech" },
+    { "code": "mr-IN", "label": "मराठी", "sublabel": "Marathi · Regional", "speaker": "ritu_mr_narration" },
+    { "code": "ta-IN", "label": "தமிழ்", "sublabel": "Tamil · Regional", "speaker": "gokul_ta_narration" },
+    { "code": "bn-IN", "label": "বাংলা", "sublabel": "Bengali · Regional", "speaker": "roopa_bn_conversational" },
+    { "code": "te-IN", "label": "తెలుగు", "sublabel": "Telugu · Regional", "speaker": "tarun_te_narration" },
+    { "code": "gu-IN", "label": "ગુજરાતી", "sublabel": "Gujarati · Regional", "speaker": "pooja_gu_conversational" },
+    { "code": "kn-IN", "label": "ಕನ್ನಡ", "sublabel": "Kannada · Regional", "speaker": "chaitra_kn_narration" },
+    { "code": "ml-IN", "label": "മലയാളം", "sublabel": "Malayalam · Regional", "speaker": "simran_en_narration" },
+    { "code": "pa-IN", "label": "ਪੰਜਾਬੀ", "sublabel": "Punjabi · Regional", "speaker": "anand_pa_conversation" },
+    { "code": "od-IN", "label": "ଓଡ଼ିଆ", "sublabel": "Odia · Regional", "speaker": "simran_en_narration" }
+  ],
+  "courses": [
+    {
+      "id": "electrician-basics",
+      "title": "Electrician Basics",
+      "subtitle": "Tools, wiring & safety • 10 audio lessons",
+      "icon": "electrical_services",
+      "lessons": [
+        {
+          "id": "lesson-1",
+          "number": 1,
+          "title": "Tools & Safe Work Habits",
+          "subtitle": "Know your tools before you touch a wire.",
+          "durationLabel": "4 min",
+          "icon": "build",
+          "parts": [
+            {
+              "label": { "en-IN": "Part 1: Safety first", "hi-IN": "भाग 1: सुरक्षा सबसे पहले" },
+              "script": {
+                "en-IN": "Always switch off the main supply before working on any circuit. Test the line with a tester before you touch a wire. Wear dry shoes and keep your hands dry.",
+                "hi-IN": "किसी भी सर्किट पर काम करने से पहले हमेशा मुख्य बिजली बंद कर दें। तार को छूने से पहले टेस्टर से जाँच लें। सूखे जूते पहनें और हाथ सूखे रखें।"
+              }
+            },
+            {
+              "label": { "en-IN": "Part 2: Essential tools", "hi-IN": "भाग 2: ज़रूरी उपकरण" },
+              "script": {
+                "en-IN": "A screwdriver, wire cutter, pliers, insulation tape and a voltage tester are the five tools you will use every day. Keep each tool clean and dry.",
+                "hi-IN": "स्क्रूड्राइवर, वायर कटर, प्लायर्स, इंसुलेशन टेप और वोल्टेज टेस्टर ये पाँच उपकरण रोज़ काम आते हैं। हर उपकरण को साफ़ और सूखा रखें।"
+              }
+            },
+            {
+              "label": { "en-IN": "Part 3: Quick check", "hi-IN": "भाग 3: संक्षेप में" },
+              "script": {
+                "en-IN": "Remember: switch off, test, then work. Never trust a switch alone; the tester is your real safety check.",
+                "hi-IN": "याद रखें: बंद करें, जाँचें, फिर काम करें। केवल स्विच पर भरोसा न करें; टेस्टर ही असली सुरक्षा जाँच है।"
+              }
+            }
+          ],
+          "keyTerms": [
+            { "term": "Tester", "meaning": { "en-IN": "A small tool that shows whether electricity is present in a wire.", "hi-IN": "छोटा उपकरण जो बताता है कि तार में बिजली है या नहीं।" } },
+            { "term": "Insulation", "meaning": { "en-IN": "Plastic or rubber cover that stops electricity from escaping a wire.", "hi-IN": "प्लास्टिक या रबर की परत जो बिजली को तार से बाहर जाने से रोकती है।" } }
+          ],
+          "doubts": [
+            { "keywords": ["tester", "टेस्टर"], "answer": { "en-IN": "A tester checks if a wire is live before you touch it. Switch off the supply first, then touch the tester tip to the wire.", "hi-IN": "टेस्टर बताता है कि तार में बिजली है या नहीं। पहले बिजली बंद करें, फिर टेस्टर की नोक तार से छुएँ।" } }
+          ],
+          "quiz": [
+            {
+              "id": "q1-1",
+              "question": { "en-IN": "What must you do before touching a wire?", "hi-IN": "तार को छूने से पहले क्या करना चाहिए?" },
+              "options": [
+                { "id": "a", "label": "Switch off and test", "icon": "verified_user" },
+                { "id": "b", "label": "Touch with wet hands", "icon": "water_drop" },
+                { "id": "c", "label": "Start work immediately", "icon": "bolt" }
+              ],
+              "correctOptionId": "a",
+              "explanation": { "en-IN": "Switch off the supply and confirm with a tester.", "hi-IN": "बिजली बंद करें और टेस्टर से पुष्टि करें।" }
+            }
+          ]
+        },
+        {
+          "id": "lesson-2",
+          "number": 2,
+          "title": "Safety & Earthing",
+          "subtitle": "Why earthing protects people from shock.",
+          "durationLabel": "5 min",
+          "icon": "health_and_safety",
+          "parts": [
+            {
+              "label": { "en-IN": "Part 1: What is earthing", "hi-IN": "भाग 1: अर्थिंग क्या है" },
+              "script": {
+                "en-IN": "Earthing is a low-resistance path that carries fault current safely into the ground. If a live wire touches a metal body, the fault current flows through the earth wire instead of through a person.",
+                "hi-IN": "अर्थिंग एक कम प्रतिरोध वाला रास्ता है जो खराबी की बिजली को सुरक्षित रूप से ज़मीन में भेज देता है। अगर लाइव तार किसी धातु के हिस्से को छू ले, तो करंट इंसान के बजाय अर्थ तार से बह जाता है।"
+              }
+            },
+            {
+              "label": { "en-IN": "Part 2: Three wires", "hi-IN": "भाग 2: तीन तार" },
+              "script": {
+                "en-IN": "A normal socket has three wires: phase, neutral and earth. The earth wire is usually green or yellow-green. Never remove the earth wire to make a plug fit.",
+                "hi-IN": "सामान्य सॉकेट में तीन तार होते हैं: फेज़, न्यूट्रल और अर्थ। अर्थ तार आमतौर पर हरा या हरा-पीला होता है। प्लग फिट करने के लिए अर्थ तार कभी न हटाएँ।"
+              }
+            },
+            {
+              "label": { "en-IN": "Part 3: On the job", "hi-IN": "भाग 3: काम के दौरान" },
+              "script": {
+                "en-IN": "Before repairing an appliance, unplug it and check the earth connection. A good earth connection is your strongest protection against shock.",
+                "hi-IN": "उपकरण की मरम्मत से पहले प्लग निकालें और अर्थ कनेक्शन जाँचें। अच्छा अर्थ कनेक्शन करंट लगने से सबसे मज़बूत सुरक्षा है।"
+              }
+            }
+          ],
+          "keyTerms": [
+            { "term": "Earthing", "meaning": { "en-IN": "A safe wire path to the ground that carries fault current away.", "hi-IN": "ज़मीन तक सुरक्षित तार रास्ता जो खराब करंट दूर ले जाता है।" } },
+            { "term": "Fault current", "meaning": { "en-IN": "Abnormal current that flows when insulation fails or wires touch.", "hi-IN": "असामान्य करंट जो इंसुलेशन खराब होने पर बहता है।" } }
+          ],
+          "doubts": [
+            { "keywords": ["earth", "earthing", "अर्थ", "शॉक"], "answer": { "en-IN": "Earthing gives fault current a safer path to the ground through a green wire, so the metal body of an appliance does not become live and shock a person.", "hi-IN": "अर्थिंग खराब करंट के लिए हरे तार से ज़मीन का सुरक्षित रास्ता देती है, जिससे उपकरण का धातु हिस्सा लाइव नहीं होता और करंट नहीं लगता।" } }
+          ],
+          "quiz": [
+            {
+              "id": "q2-1",
+              "question": { "en-IN": "What colour is usually used for the earth wire?", "hi-IN": "अर्थ तार का रंग आमतौर पर क्या होता है?" },
+              "options": [
+                { "id": "a", "label": "Green / yellow-green", "icon": "palette" },
+                { "id": "b", "label": "Red", "icon": "color_lens" },
+                { "id": "c", "label": "Black", "icon": "contrast" }
+              ],
+              "correctOptionId": "a",
+              "explanation": { "en-IN": "Green or yellow-green identifies the earth conductor.", "hi-IN": "हरा या हरा-पीला अर्थ तार पहचानता है।" }
+            }
+          ]
+        },
+        {
+          "id": "lesson-3",
+          "number": 3,
+          "title": "Phase & Neutral Wires",
+          "subtitle": "How current travels in and returns.",
+          "durationLabel": "5 min",
+          "icon": "cable",
+          "parts": [
+            {
+              "label": { "en-IN": "Part 1: Two sides of a circuit", "hi-IN": "भाग 1: सर्किट के दो हिस्से" },
+              "script": {
+                "en-IN": "Phase brings high-voltage alternating current from the supply. Neutral carries the current back to the source to complete the circuit. Both wires are needed for an appliance to run.",
+                "hi-IN": "फेज़ तार सप्लाई से उच्च वोल्टेज करंट लाता है। न्यूट्रल तार करंट को वापस स्रोत तक ले जाकर सर्किट पूरा करता है। उपकरण चलाने के लिए दोनों तार ज़रूरी हैं।"
+              }
+            },
+            {
+              "label": { "en-IN": "Part 2: Identifying wires", "hi-IN": "भाग 2: तार पहचानना" },
+              "script": {
+                "en-IN": "In many Indian homes, phase is red or brown and neutral is black or blue. Colours can vary in older wiring, so always confirm with a tester.",
+                "hi-IN": "कई भारतीय घरों में फेज़ लाल या भूरा और न्यूट्रल काला या नीला होता है। पुरानी वायरिंग में रंग बदल सकते हैं, इसलिए हमेशा टेस्टर से जाँच करें।"
+              }
+            },
+            {
+              "label": { "en-IN": "Part 3: Safe habit", "hi-IN": "भाग 3: सुरक्षित आदत" },
+              "script": {
+                "en-IN": "Put the switch on the phase wire, never on the neutral wire. If the switch is on neutral, the lamp holder stays live even when the light is off.",
+                "hi-IN": "स्विच हमेशा फेज़ तार पर लगाएँ, न्यूट्रल पर नहीं। अगर स्विच न्यूट्रल पर होगा तो लाइट बंद रहने पर भी होल्डर लाइव रहेगा।"
+              }
+            }
+          ],
+          "keyTerms": [
+            { "term": "Phase", "meaning": { "en-IN": "The live wire that brings electricity from the supply.", "hi-IN": "लाइव तार जो सप्लाई से बिजली लाता है।" } },
+            { "term": "Neutral", "meaning": { "en-IN": "The return wire that completes the circuit.", "hi-IN": "वापसी तार जो सर्किट पूरा करता है।" } }
+          ],
+          "doubts": [
+            { "keywords": ["phase", "neutral", "फेज़", "न्यूट्रल"], "answer": { "en-IN": "Phase brings current into your appliance, neutral takes it back. That in-and-out path is called a complete circuit.", "hi-IN": "फेज़ करंट उपकरण में लाता है, न्यूट्रल वापस ले जाता है। इस आने-जाने वाले रास्ते को पूरा सर्किट कहते हैं।" } }
+          ],
+          "quiz": [
+            {
+              "id": "q3-1",
+              "question": { "en-IN": "Where should a switch be placed?", "hi-IN": "स्विच किस तार पर लगाना चाहिए?" },
+              "options": [
+                { "id": "a", "label": "On the phase wire", "icon": "bolt" },
+                { "id": "b", "label": "On the neutral wire", "icon": "cable" },
+                { "id": "c", "label": "On the earth wire", "icon": "health_and_safety" }
+              ],
+              "correctOptionId": "a",
+              "explanation": { "en-IN": "A switch on phase cuts the live supply when turned off.", "hi-IN": "फेज़ पर स्विच बंद करने से लाइव सप्लाई कट जाती है।" }
+            }
+          ]
+        },
+        {
+          "id": "lesson-4",
+          "number": 4,
+          "title": "MCB & Overload Safety",
+          "subtitle": "How an MCB protects house wires when too much current flows.",
+          "durationLabel": "6 min",
+          "icon": "toggle_on",
+          "parts": [
+            {
+              "label": { "en-IN": "Part 1: What an MCB does", "hi-IN": "भाग 1: MCB क्या करता है" },
+              "script": {
+                "en-IN": "MCB stands for Miniature Circuit Breaker. It is a safety switch in your distribution board. When too much current flows, the MCB trips off automatically and cuts the power.",
+                "hi-IN": "MCB का पूरा नाम Miniature Circuit Breaker है। यह आपके डिस्ट्रीब्यूशन बोर्ड में एक सुरक्षा स्विच है। जब ज़्यादा करंट बहता है, MCB अपने आप ट्रिप होकर बिजली काट देता है।"
+              }
+            },
+            {
+              "label": { "en-IN": "Part 2: How MCB works", "hi-IN": "भाग 2: MCB कैसे काम करता है" },
+              "script": {
+                "en-IN": "When heavy appliances like a fridge and heater run on one board, the current can become more than the wire can safely carry. This is called an overload. The MCB senses the extra current and trips off to stop the wires from overheating.",
+                "hi-IN": "जब फ्रिज और हीटर जैसे भारी उपकरण एक ही बोर्ड पर चलते हैं, तो करंट तार की सुरक्षित सीमा से ज़्यादा हो सकता है। इसे ओवरलोड कहते हैं। MCB अतिरिक्त करंट समझकर ट्रिप हो जाता है ताकि तार गर्म न हों।"
+              }
+            },
+            {
+              "label": { "en-IN": "Part 3: Resetting safely", "hi-IN": "भाग 3: सुरक्षित रीसेट" },
+              "script": {
+                "en-IN": "If the MCB trips again and again, do not keep forcing it back on. Unplug one heavy appliance, then switch the MCB back on. If it still trips, call a qualified electrician to check for a short circuit.",
+                "hi-IN": "अगर MCB बार-बार ट्रिप हो, तो उसे बार-बार चालू न करें। एक भारा उपकरण अनप्लग करें, फिर MCB चालू करें। फिर भी ट्रिप हो तो शॉर्ट सर्किट जाँचने के लिए योग्य इलेक्ट्रीशियन को बुलाएँ।"
+              }
+            }
+          ],
+          "keyTerms": [
+            { "term": "MCB", "meaning": { "en-IN": "Miniature Circuit Breaker — automatically shuts off the circuit during overload.", "hi-IN": "Miniature Circuit Breaker — ओवरलोड पर सर्किट अपने आप बंद कर देता है।" } },
+            { "term": "Overload", "meaning": { "en-IN": "More electricity flowing than a wire can safely carry.", "hi-IN": "तार की सुरक्षित क्षमता से ज़्यादा बिजली बहना।" } },
+            { "term": "Trip", "meaning": { "en-IN": "When the MCB switches itself off for safety.", "hi-IN": "सुरक्षा के लिए MCB का अपने आप बंद होना।" } }
+          ],
+          "doubts": [
+            { "keywords": ["why", "trip", "again", "बार", "ट्रिप"], "answer": { "en-IN": "When heavy appliances like a fridge and heater run on one board, the MCB trips off automatically to stop the wires from overheating. Unplug one appliance and try again.", "hi-IN": "जब फ्रिज और हीटर जैसे भारी उपकरण एक ही बोर्ड पर चलते हैं, तो तार गर्म न हों इसलिए MCB अपने आप ट्रिप हो जाता है। एक उपकरण निकालें और फिर कोशिश करें।" } },
+            { "keywords": ["what is an mcb", "what is mcb", "mcb kya", "mcb क्या"], "answer": { "en-IN": "An MCB is a safety switch that automatically cuts off power when too much current flows through a circuit.", "hi-IN": "MCB एक सुरक्षा स्विच है जो सर्किट में ज़्यादा करंट बहने पर अपने आप बिजली काट देता है।" } },
+            { "keywords": ["explain again", "phir se", "फिर से", "समझाओ"], "answer": { "en-IN": "Think of the MCB as a guard for your house wires. If too many appliances pull too much current, the guard switches the power off so the wires stay cool and safe.", "hi-IN": "MCB को घर के तारों का पहरेदार समझें। अगर ज़्यादा उपकरणों से बहुत करंट खिंचे, तो पहरेदार बिजली बंद कर देता है ताकि तार सुरक्षित रहें।" } },
+            { "keywords": ["fuse", "फ्यूज"], "answer": { "en-IN": "A fuse melts and must be replaced after one overload. An MCB simply switches off and can be reset by moving its lever back on.", "hi-IN": "फ्यूज पिघल जाता है और बदलना पड़ता है। MCB सिर्फ़ बंद होता है और लीवर वापस चालू करके दोबारा इस्तेमाल किया जा सकता है।" } }
+          ],
+          "quiz": [
+            {
+              "id": "q4-1",
+              "question": { "en-IN": "What causes an overload?", "hi-IN": "ओवरलोड कब होता है?" },
+              "options": [
+                { "id": "a", "label": "Too much current in a wire", "icon": "bolt" },
+                { "id": "b", "label": "A loose light bulb", "icon": "lightbulb" },
+                { "id": "c", "label": "Green earth wire", "icon": "health_and_safety" }
+              ],
+              "correctOptionId": "a",
+              "explanation": { "en-IN": "Overload means current above what the wire can safely carry.", "hi-IN": "ओवरलोड मतलब तार की सुरक्षित सीमा से ज़्यादा करंट।" }
+            },
+            {
+              "id": "q4-2",
+              "question": { "en-IN": "Which device automatically cuts off power during an overload?", "hi-IN": "ओवरलोड पर बिजली अपने आप कौन काटता है?" },
+              "options": [
+                { "id": "a", "label": "MCB Switch", "icon": "toggle_on" },
+                { "id": "b", "label": "3-Pin Plug", "icon": "power_input" },
+                { "id": "c", "label": "Normal Wire", "icon": "cable" }
+              ],
+              "correctOptionId": "a",
+              "explanation": { "en-IN": "An MCB trips off during an overload to keep the house wiring safe.", "hi-IN": "ओवरलोड पर MCB ट्रिप होकर घर की वायरिंग को सुरक्षित रखता है।" }
+            },
+            {
+              "id": "q4-3",
+              "question": { "en-IN": "If an MCB trips again and again, what should you do?", "hi-IN": "अगर MCB बार-बार ट्रिप हो, तो क्या करें?" },
+              "options": [
+                { "id": "a", "label": "Unplug a heavy appliance", "icon": "power_off" },
+                { "id": "b", "label": "Keep forcing it on", "icon": "repeat" },
+                { "id": "c", "label": "Remove the earth wire", "icon": "warning" }
+              ],
+              "correctOptionId": "a",
+              "explanation": { "en-IN": "Reduce the load first. If it still trips, check for a short circuit.", "hi-IN": "पहले लोड कम करें। फिर भी ट्रिप हो तो शॉर्ट सर्किट जाँचें।" }
+            }
+          ]
+        },
+        {
+          "id": "lesson-5",
+          "number": 5,
+          "title": "Home Wiring & Switchboard",
+          "subtitle": "Plan a clean, safe switchboard circuit.",
+          "durationLabel": "7 min",
+          "icon": "bolt",
+          "parts": [
+            {
+              "label": { "en-IN": "Part 1: Separate circuits", "hi-IN": "भाग 1: अलग-अलग सर्किट" },
+              "script": {
+                "en-IN": "Do not put lights, fans and heavy power sockets on one MCB. Split them into separate circuits so a fault in one does not darken the whole house.",
+                "hi-IN": "लाइट, पंखे और भारी पावर सॉकेट को एक ही MCB पर न लगाएँ। अलग-अलग सर्किट बनाएँ ताकि एक जगह खराबी होने पर पूरा घर अँधेरा न हो।"
+              }
+            },
+            {
+              "label": { "en-IN": "Part 2: Neat connections", "hi-IN": "भाग 2: साफ़ कनेक्शन" },
+              "script": {
+                "en-IN": "Tighten every terminal so wires do not loosen and heat up. Leave no loose copper strands outside the terminal, and close the switchboard cover fully.",
+                "hi-IN": "हर टर्मिनल कसकर जकड़ें ताकि तार ढीले न हों और गर्म न हों। टर्मिनल के बाहर ताँबे की कोई ढीली परत न छोड़ें और बोर्ड का ढक्कन पूरा बंद करें।"
+              }
+            },
+            {
+              "label": { "en-IN": "Part 3: Final test", "hi-IN": "भाग 3: अंतिम जाँच" },
+              "script": {
+                "en-IN": "After wiring, switch on one circuit at a time and check every socket with a tester. Label each MCB so the homeowner knows which switch to turn off.",
+                "hi-IN": "वायरिंग के बाद एक-एक सर्किट चालू करें और हर सॉकेट को टेस्टर से जाँचें। हर MCB पर लेबल लगाएँ ताकि घर का मालिक जान सके कि कौन-सा स्विच बंद करना है।"
+              }
+            }
+          ],
+          "keyTerms": [
+            { "term": "Circuit", "meaning": { "en-IN": "The complete path electricity travels through.", "hi-IN": "बिजली का पूरा चक्र पथ।" } },
+            { "term": "Terminal", "meaning": { "en-IN": "The point where a wire is fixed to a switch or MCB.", "hi-IN": "वह बिंदु जहाँ तार स्विच या MCB से जुड़ता है।" } }
+          ],
+          "doubts": [
+            { "keywords": ["switchboard", "circuit", "स्विचबोर्ड", "सर्किट"], "answer": { "en-IN": "Split lights, fans and heavy sockets into separate circuits with their own MCBs, tighten all terminals, and label each MCB.", "hi-IN": "लाइट, पंखे और भारी सॉकेट को अलग-अलग सर्किट व अपने MCB में रखें, सभी टर्मिनल कसें और हर MCB पर लेबल लगाएँ।" } }
+          ],
+          "quiz": [
+            {
+              "id": "q5-1",
+              "question": { "en-IN": "Why split lights and heavy sockets into separate circuits?", "hi-IN": "लाइट और भारी सॉकेट अलग सर्किट में क्यों रखें?" },
+              "options": [
+                { "id": "a", "label": "So one fault does not cut all power", "icon": "toggle_on" },
+                { "id": "b", "label": "To use more earth wire", "icon": "health_and_safety" },
+                { "id": "c", "label": "To remove the MCB", "icon": "delete" }
+              ],
+              "correctOptionId": "a",
+              "explanation": { "en-IN": "Separate circuits isolate faults and make troubleshooting safe.", "hi-IN": "अलग सर्किट खराबी को अलग रखते हैं और जाँच को सुरक्षित बनाते हैं।" }
+            }
+          ]
+        },
+        {
+          "id": "lesson-6",
+          "number": 6,
+          "title": "Fuse vs MCB",
+          "subtitle": "Choose and replace protection correctly.",
+          "durationLabel": "5 min",
+          "icon": "compare_arrows",
+          "parts": [
+            { "label": { "en-IN": "Part 1: How a fuse works", "hi-IN": "भाग 1: फ्यूज कैसे काम करता है" }, "script": { "en-IN": "A fuse has a thin metal wire that melts when current is too high. Once it melts, the circuit opens and you must fit a new fuse of the same rating.", "hi-IN": "फ्यूज में पतली धातु की तार होती है जो ज़्यादा करंट पर पिघल जाती है। पिघलने के बाद नया फ्यूज लगाना पड़ता है।" } },
+            { "label": { "en-IN": "Part 2: How an MCB works", "hi-IN": "भाग 2: MCB कैसे काम करता है" }, "script": { "en-IN": "An MCB does not melt. It trips like a switch and can be reset after the overload or short circuit is removed.", "hi-IN": "MCB पिघलता नहीं। यह स्विच की तरह ट्रिप होता है और खराबी दूर होने पर वापस चालू किया जा सकता है।" } },
+            { "label": { "en-IN": "Part 3: Never uprate", "hi-IN": "भाग 3: रेटिंग न बदलें" }, "script": { "en-IN": "Never fit a higher-amp fuse or MCB than the wire is rated for. The wire would overheat before the protection acts.", "hi-IN": "तार की रेटिंग से ज़्यादा ऐम्पियर का फ्यूज या MCB कभी न लगाएँ। ऐसा करने पर सुरक्षा काम करने से पहले तार गर्म हो जाएगा।" } }
+          ],
+          "keyTerms": [ { "term": "Ampere rating", "meaning": { "en-IN": "The maximum safe current a wire or device is designed for.", "hi-IN": "तार या उपकरण की अधिकतम सुरक्षित करंट सीमा।" } } ],
+          "doubts": [ { "keywords": ["fuse", "mcb", "फ्यूज"], "answer": { "en-IN": "A fuse melts once and must be replaced; an MCB trips and can be reset. Always match the rating to the wire.", "hi-IN": "फ्यूज पिघलकर खराब होता है और बदलना पड़ता है; MCB ट्रिप होकर वापस चालू होता है। रेटिंग हमेशा तार के अनुसार रखें।" } } ],
+          "quiz": [ { "id": "q6-1", "question": { "en-IN": "Can you fit a higher-amp MCB on thin wire?", "hi-IN": "क्या पतले तार पर ज़्यादा ऐम्पियर का MCB लगा सकते हैं?" }, "options": [ { "id": "a", "label": "No, wire may overheat", "icon": "warning" }, { "id": "b", "label": "Yes, it is safer", "icon": "check_circle" }, { "id": "c", "label": "Only at night", "icon": "nights_stay" } ], "correctOptionId": "a", "explanation": { "en-IN": "Protection rating must never exceed the wire's safe capacity.", "hi-IN": "सुरक्षा रेटिंग तार की सुरक्षित क्षमता से कभी ज़्यादा न हो।" } } ]
+        },
+        {
+          "id": "lesson-7",
+          "number": 7,
+          "title": "Short Circuit Basics",
+          "subtitle": "Spot the difference from an overload.",
+          "durationLabel": "5 min",
+          "icon": "flash_on",
+          "parts": [
+            { "label": { "en-IN": "Part 1: What is a short", "hi-IN": "भाग 1: शॉर्ट क्या है" }, "script": { "en-IN": "A short circuit happens when phase and neutral touch directly with almost no resistance. Very high current flows at once and the MCB trips instantly.", "hi-IN": "जब फेज़ और न्यूट्रल बिना प्रतिरोध के सीधे छू जाएँ, तो शॉर्ट सर्किट होता है। एक साथ बहुत ज़्यादा करंट बहता है और MCB तुरंत ट्रिप हो जाता है।" } },
+            { "label": { "en-IN": "Part 2: Common causes", "hi-IN": "भाग 2: आम कारण" }, "script": { "en-IN": "Loose wire ends, damaged insulation and water entering a socket can cause a short circuit. Keep joints tight and dry.", "hi-IN": "ढीले तार सिरे, फटा इंसुलेशन और सॉकेट में पानी शॉर्ट सर्किट का कारण बनते हैं। जोड़ कसकर और सूखा रखें।" } },
+            { "label": { "en-IN": "Part 3: Respond safely", "hi-IN": "भाग 3: सुरक्षित प्रतिक्रिया" }, "script": { "en-IN": "If you hear a bang or smell burning, switch off the main supply and call an electrician. Do not touch the damaged board.", "hi-IN": "अगर धमाके की आवाज़ या जलने की गंध आए, तो मुख्य बिजली बंद करें और इलेक्ट्रीशियन को बुलाएँ। खराब बोर्ड को न छूएँ।" } }
+          ],
+          "keyTerms": [ { "term": "Short circuit", "meaning": { "en-IN": "A direct low-resistance path between phase and neutral.", "hi-IN": "फेज़ और न्यूट्रल के बीच सीधा कम-प्रतिरोध रास्ता।" } } ],
+          "doubts": [ { "keywords": ["short", "शॉर्ट"], "answer": { "en-IN": "A short circuit is when phase and neutral touch directly, causing a sudden surge of current that trips the MCB immediately.", "hi-IN": "शॉर्ट सर्किट में फेज़ और न्यूट्रल सीधे मिल जाते हैं, जिससे अचानक भारी करंट बहता है और MCB तुरंत ट्रिप हो जाता है।" } } ],
+          "quiz": [ { "id": "q7-1", "question": { "en-IN": "What happens in a short circuit?", "hi-IN": "शॉर्ट सर्किट में क्या होता है?" }, "options": [ { "id": "a", "label": "Phase and neutral touch directly", "icon": "flash_on" }, { "id": "b", "label": "Only one light is dim", "icon": "lightbulb" }, { "id": "c", "label": "Earth wire turns green", "icon": "palette" } ], "correctOptionId": "a", "explanation": { "en-IN": "Direct contact creates very low resistance and a sudden current surge.", "hi-IN": "सीधे संपर्क से प्रतिरोध बहुत कम हो जाता है और करंट अचानक बढ़ जाता है।" } } ]
+        },
+        {
+          "id": "lesson-8",
+          "number": 8,
+          "title": "Selecting Wire Size",
+          "subtitle": "Match cable capacity to the load.",
+          "durationLabel": "6 min",
+          "icon": "straighten",
+          "parts": [
+            { "label": { "en-IN": "Part 1: Why size matters", "hi-IN": "भाग 1: आकार क्यों मायने रखता है" }, "script": { "en-IN": "A thin wire heats up when it carries more current than it can handle. Thicker wire has lower resistance and stays cooler.", "hi-IN": "पतला तार ज़्यादा करंट पर गर्म हो जाता है। मोटे तार का प्रतिरोध कम होता है और वह ठंडा रहता है।" } },
+            { "label": { "en-IN": "Part 2: Typical home sizes", "hi-IN": "भाग 2: घर के सामान्य आकार" }, "script": { "en-IN": "Light circuits often use 1.5 square mm copper wire, socket circuits 2.5 square mm, and heavy appliances 4 square mm or more. Always follow local wiring rules.", "hi-IN": "लाइट सर्किट में अक्सर 1.5 वर्ग मिमी ताँबा तार, सॉकेट में 2.5 वर्ग मिमी और भारी उपकरणों में 4 वर्ग मिमी या ज़्यादा लगता है। हमेशा स्थानीय नियमों का पालन करें।" } },
+            { "label": { "en-IN": "Part 3: Length also counts", "hi-IN": "भाग 3: लंबाई भी मायने रखती है" }, "script": { "en-IN": "Long runs lose more voltage, so a long cable may need one size thicker. Measure the run before buying wire.", "hi-IN": "लंबे तार में वोल्टेज ज़्यादा गिरता है, इसलिए लंबी दूरी पर एक नंबर मोटा तार चाहिए हो सकता है। खरीदने से पहले लंबाई मापें।" } }
+          ],
+          "keyTerms": [ { "term": "Voltage drop", "meaning": { "en-IN": "Loss of voltage along a long or thin wire.", "hi-IN": "लंबे या पतले तार में वोल्टेज की कमी।" } } ],
+          "doubts": [ { "keywords": ["wire size", "mm", "तार"], "answer": { "en-IN": "Lights commonly use 1.5 sq mm, sockets 2.5 sq mm, and heavy loads 4 sq mm or more. Check local code and cable length.", "hi-IN": "लाइट के लिए 1.5 वर्ग मिमी, सॉकेट के लिए 2.5 वर्ग मिमी और भारी लोड के लिए 4 वर्ग मिमी या ज़्यादा तार इस्तेमाल होता है।" } } ],
+          "quiz": [ { "id": "q8-1", "question": { "en-IN": "Why does a thin wire get hot?", "hi-IN": "पतला तार क्यों गर्म होता है?" }, "options": [ { "id": "a", "label": "Higher resistance for the same load", "icon": "bolt" }, { "id": "b", "label": "Green insulation", "icon": "palette" }, { "id": "c", "label": "Too much earthing", "icon": "health_and_safety" } ], "correctOptionId": "a", "explanation": { "en-IN": "Thinner wire resists current more and turns energy into heat.", "hi-IN": "पतले तार का प्रतिरोध ज़्यादा होता है, जिससे गर्मी पैदा होती है।" } } ]
+        },
+        {
+          "id": "lesson-9",
+          "number": 9,
+          "title": "Motors & Starters",
+          "subtitle": "Start fans and pumps safely.",
+          "durationLabel": "6 min",
+          "icon": "settings_input_component",
+          "parts": [
+            { "label": { "en-IN": "Part 1: Starting surge", "hi-IN": "भाग 1: शुरुआती करंट" }, "script": { "en-IN": "A motor draws several times its normal current for a brief moment when it starts. The MCB must tolerate this brief surge without tripping.", "hi-IN": "मोटर चालू होते समय कुछ सेकंड के लिए सामान्य से कई गुना ज़्यादा करंट लेती है। MCB को यह क्षणिक उछाल सहना चाहिए।" } },
+            { "label": { "en-IN": "Part 2: Capacitors", "hi-IN": "भाग 2: कैपेसिटर" }, "script": { "en-IN": "Single-phase fans and pumps often use a capacitor to start and run smoothly. A swollen or leaked capacitor must be replaced with the same microfarad rating.", "hi-IN": "सिंगल-फेज़ पंखे और पंप अक्सर कैपेसिटर से चालू और चिकने चलते हैं। फूला या लीक कैपेसिटर उसी माइक्रोफैरड रेटिंग से बदलें।" } },
+            { "label": { "en-IN": "Part 3: Safe check", "hi-IN": "भाग 3: सुरक्षित जाँच" }, "script": { "en-IN": "Switch off power and wait before opening a motor box, because capacitors can hold charge even after power is off.", "hi-IN": "मोटर बॉक्स खोलने से पहले बिजली बंद करें और थोड़ा इंतज़ार करें, क्योंकि कैपेसिटर बिजली बंद होने के बाद भी चार्ज रख सकता है।" } }
+          ],
+          "keyTerms": [ { "term": "Capacitor", "meaning": { "en-IN": "A part that stores charge and helps a single-phase motor start.", "hi-IN": "चार्ज रखने वाला हिस्सा जो सिंगल-फेज़ मोटर को चालू करने में मदद करता है।" } } ],
+          "doubts": [ { "keywords": ["motor", "capacitor", "मोटर", "कैपेसिटर"], "answer": { "en-IN": "Motors draw a brief starting surge, and capacitors help single-phase motors start. Always switch off and wait before touching a capacitor.", "hi-IN": "मोटर शुरुआत में ज़्यादा करंट लेती है और कैपेसिटर उसे चालू करने में मदद करता है। कैपेसिटर छूने से पहले बिजली बंद करके इंतज़ार करें।" } } ],
+          "quiz": [ { "id": "q9-1", "question": { "en-IN": "Why wait before opening a motor capacitor box?", "hi-IN": "मोटर कैपेसिटर बॉक्स खोलने से पहले इंतज़ार क्यों करें?" }, "options": [ { "id": "a", "label": "Capacitor may still hold charge", "icon": "electric_bolt" }, { "id": "b", "label": "Wire colour changes", "icon": "palette" }, { "id": "c", "label": "MCB needs cooling", "icon": "ac_unit" } ], "correctOptionId": "a", "explanation": { "en-IN": "Capacitors can store dangerous charge after switch-off.", "hi-IN": "बिजली बंद करने के बाद भी कैपेसिटर में खतरनाक चार्ज रह सकता है।" } } ]
+        },
+        {
+          "id": "lesson-10",
+          "number": 10,
+          "title": "Testing & Fault Finding",
+          "subtitle": "A calm, step-by-step method.",
+          "durationLabel": "7 min",
+          "icon": "manage_search",
+          "parts": [
+            { "label": { "en-IN": "Part 1: Ask and observe", "hi-IN": "भाग 1: पूछें और देखें" }, "script": { "en-IN": "First ask when the fault started and what changed. Look for burn marks, loose terminals or tripped MCBs before opening anything live.", "hi-IN": "पहले पूछें कि खराबी कब शुरू हुई और क्या बदला। किसी लाइव हिस्से को खोलने से पहले जलने के निशान, ढीले टर्मिनल या ट्रिप हुए MCB देखें।" } },
+            { "label": { "en-IN": "Part 2: Divide the circuit", "hi-IN": "भाग 2: सर्किट बाँटें" }, "script": { "en-IN": "Switch off the main supply and test section by section with a continuity tester. Isolate the faulty section instead of guessing.", "hi-IN": "मुख्य बिजली बंद करें और कनेक्टिविटी टेस्टर से एक-एक हिस्सा जाँचें। अंदाज़ा लगाने के बजाय खराब हिस्से को अलग करें।" } },
+            { "label": { "en-IN": "Part 3: Verify and document", "hi-IN": "भाग 3: सत्यापित करें और लिखें" }, "script": { "en-IN": "After repair, test with the correct load and record what you changed. Safe habits turn a beginner into a trusted electrician.", "hi-IN": "मरम्मत के बाद सही लोड से जाँचें और क्या बदला वह लिख रखें। सुरक्षित आदतें आपको भरोसेमंद इलेक्ट्रीशियन बनाती हैं।" } }
+          ],
+          "keyTerms": [ { "term": "Continuity", "meaning": { "en-IN": "An unbroken path for current to flow through a wire.", "hi-IN": "तार में करंट बहने का बिना टूटा रास्ता।" } } ],
+          "doubts": [ { "keywords": ["fault", "find", "खराबी"], "answer": { "en-IN": "Switch off supply, inspect visually, then test section by section with a continuity tester until you isolate the fault.", "hi-IN": "बिजली बंद करें, पहले देखें, फिर कनेक्टिविटी टेस्टर से हिस्सा-दर-हिस्सा जाँचकर खराबी अलग करें।" } } ],
+          "quiz": [ { "id": "q10-1", "question": { "en-IN": "What is the first rule before fault finding?", "hi-IN": "खराबी खोजने से पहले पहला नियम क्या है?" }, "options": [ { "id": "a", "label": "Switch off the supply", "icon": "power_off" }, { "id": "b", "label": "Open live wires", "icon": "warning" }, { "id": "c", "label": "Replace the MCB", "icon": "toggle_on" } ], "correctOptionId": "a", "explanation": { "en-IN": "Always isolate power before inspection or testing.", "hi-IN": "जाँच करने से पहले हमेशा बिजली अलग करें।" } } ]
+        }
+      ]
+    },
+    {
+      "id": "solar-technician",
+      "title": "Solar Technician",
+      "subtitle": "Panel setup & battery • 8 audio lessons",
+      "icon": "solar_power",
+      "lessons": [
+        {
+          "id": "solar-1", "number": 1, "title": "Solar Panel Basics", "subtitle": "How sunlight becomes electricity.", "durationLabel": "5 min", "icon": "solar_power",
+          "parts": [
+            { "label": { "en-IN": "Part 1: Sunlight to DC", "hi-IN": "भाग 1: धूप से DC" }, "script": { "en-IN": "A solar panel turns sunlight directly into direct current, called DC. Each cell produces a small voltage, and cells joined together make a panel.", "hi-IN": "सोलर पैनल धूप को सीधे डायरेक्ट करंट यानी DC में बदलता है। हर सेल कम वोल्टेज देता है और कई सेल मिलकर पैनल बनाते हैं।" } },
+            { "label": { "en-IN": "Part 2: Series and parallel", "hi-IN": "भाग 2: सीरीज़ और समानांतर" }, "script": { "en-IN": "Joining panels in series raises voltage; joining them in parallel raises current. Your inverter and charge controller decide which arrangement to use.", "hi-IN": "पैनल सीरीज़ में जोड़ने से वोल्टेज बढ़ता है और समानांतर में जोड़ने से करंट बढ़ता है। इन्वर्टर और चार्ज कंट्रोलर इसी के अनुसार सेटिंग तय करते हैं।" } },
+            { "label": { "en-IN": "Part 3: Safe handling", "hi-IN": "भाग 3: सुरक्षित handling" }, "script": { "en-IN": "A panel produces voltage whenever light falls on it, even without a battery. Cover the panel before working on its wiring.", "hi-IN": "रोशनी पड़ते ही पैनल वोल्टेज देता है, भले बैटरी न जुड़ी हो। वायरिंग करने से पहले पैनल को ढक दें।" } }
+          ],
+          "keyTerms": [ { "term": "DC", "meaning": { "en-IN": "Direct current that flows in one direction, as from a panel or battery.", "hi-IN": "एक दिशा में बहने वाला करंट, जैसे पैनल या बैटरी से।" } } ],
+          "doubts": [ { "keywords": ["dc", "panel", "पैनल"], "answer": { "en-IN": "A panel makes DC electricity from sunlight. Cover it before touching the wires because light alone creates voltage.", "hi-IN": "पैनल धूप से DC बिजली बनाता है। तार छूने से पहले पैनल ढकें क्योंकि रोशनी से ही वोल्टेज बनता है।" } } ],
+          "quiz": [ { "id": "s1-1", "question": { "en-IN": "What kind of electricity does a solar panel produce?", "hi-IN": "सोलर पैनल किस तरह की बिजली बनाता है?" }, "options": [ { "id": "a", "label": "DC", "icon": "bolt" }, { "id": "b", "label": "AC", "icon": "electric_bolt" }, { "id": "c", "label": "Static", "icon": "flash_on" } ], "correctOptionId": "a", "explanation": { "en-IN": "Panels produce direct current (DC).", "hi-IN": "पैनल डायरेक्ट करंट (DC) बनाते हैं।" } } ]
+        },
+        {
+          "id": "solar-2", "number": 2, "title": "Mounting & Tilt", "subtitle": "Angle and shade matter more than you think.", "durationLabel": "6 min", "icon": "solar_power",
+          "parts": [
+            { "label": { "en-IN": "Part 1: Facing the sun", "hi-IN": "भाग 1: धूप की दिशा" }, "script": { "en-IN": "In India, panels usually face south and tilt close to the latitude angle. A fixed tilt around 20 to 30 degrees works well for many sites.", "hi-IN": "भारत में पैनल आमतौर पर दक्षिण की ओर और अक्षांश के कोण पर झुकाए जाते हैं। कई जगहों पर 20 से 30 डिग्री स्थिर झुकाव अच्छा चलता है।" } },
+            { "label": { "en-IN": "Part 2: Avoid shade", "hi-IN": "भाग 2: छाया से बचें" }, "script": { "en-IN": "Even a small shadow on one cell can reduce the output of a whole string. Trim branches and check morning and afternoon shadows.", "hi-IN": "एक सेल पर हल्की छाया भी पूरे स्ट्रिंग का उत्पादन घटा सकती है। पेड़ की टहनियाँ काटें और सुबह-शाम की छाया देखें।" } },
+            { "label": { "en-IN": "Part 3: Strong frame", "hi-IN": "भाग 3: मज़बूत फ्रेम" }, "script": { "en-IN": "Use rust-proof mounts and tighten bolts against wind loads. Earth the metal frame for lightning and safety.", "hi-IN": "जंग-रोधी माउंट इस्तेमाल करें और हवा के भार के अनुसार बोल्ट कसें। सुरक्षा के लिए धातु फ्रेम को अर्थ करें।" } }
+          ],
+          "keyTerms": [ { "term": "Tilt angle", "meaning": { "en-IN": "The angle at which a panel is inclined toward the sun.", "hi-IN": "सूरज की ओर पैनल का झुकाव कोण।" } } ],
+          "doubts": [ { "keywords": ["tilt", "shade", "झुकाव", "छाया"], "answer": { "en-IN": "Face panels south in India with a 20-30 degree tilt and keep them free of shade, because even one shaded cell cuts output.", "hi-IN": "भारत में पैनल दक्षिण की ओर 20-30 डिग्री झुकाएँ और छाया न पड़ने दें, क्योंकि एक छाया वाला सेल भी उत्पादन घटाता है।" } } ],
+          "quiz": [ { "id": "s2-1", "question": { "en-IN": "What happens if one panel cell is shaded?", "hi-IN": "अगर एक सेल पर छाया पड़े तो क्या होता है?" }, "options": [ { "id": "a", "label": "Whole string output drops", "icon": "wb_sunny" }, { "id": "b", "label": "Nothing changes", "icon": "check_circle" }, { "id": "c", "label": "Voltage doubles", "icon": "bolt" } ], "correctOptionId": "a", "explanation": { "en-IN": "Shaded cells limit current in a series string.", "hi-IN": "सीरीज़ स्ट्रिंग में छाया वाला सेल करंट सीमित कर देता है।" } } ]
+        },
+        {
+          "id": "solar-3", "number": 3, "title": "Charge Controllers", "subtitle": "PWM vs MPPT explained simply.", "durationLabel": "6 min", "icon": "tune",
+          "parts": [ { "label": { "en-IN": "Part 1: Job of the controller", "hi-IN": "भाग 1: कंट्रोलर का काम" }, "script": { "en-IN": "A charge controller protects the battery from overcharging and deep discharge. It sits between the solar panels and the battery.", "hi-IN": "चार्ज कंट्रोलर बैटरी को ज़्यादा चार्ज और ज़्यादा डिस्चार्ज से बचाता है। यह पैनल और बैटरी के बीच लगता है।" } }, { "label": { "en-IN": "Part 2: PWM and MPPT", "hi-IN": "भाग 2: PWM और MPPT" }, "script": { "en-IN": "PWM is cheaper and suits small systems. MPPT finds the best operating point of the panel and harvests more energy, especially in cold or cloudy weather.", "hi-IN": "PWM सस्ता है और छोटे सिस्टम के लिए ठीक है। MPPT पैनल का सबसे अच्छा संचालन बिंदु खोजकर ज़्यादा ऊर्जा प्राप्त करता है।" } }, { "label": { "en-IN": "Part 3: Wiring order", "hi-IN": "भाग 3: जुड़ाव का क्रम" }, "script": { "en-IN": "Connect the battery to the controller first, then the panels, then the load. Disconnect in the reverse order.", "hi-IN": "पहले बैटरी को कंट्रोलर से जोड़ें, फिर पैनल, फिर लोड। अलग करते समय उल्टा क्रम अपनाएँ।" } } ],
+          "keyTerms": [ { "term": "MPPT", "meaning": { "en-IN": "Maximum Power Point Tracking — gets more power from the panel.", "hi-IN": "अधिकतम पावर पॉइंट ट्रैकिंग — पैनल से ज़्यादा बिजली निकालता है।" } } ],
+          "doubts": [ { "keywords": ["mppt", "pwm", "controller", "कंट्रोलर"], "answer": { "en-IN": "Both protect the battery. PWM is simple and low-cost; MPPT converts extra panel voltage into usable charging current and gives higher yield.", "hi-IN": "दोनों बैटरी बचाते हैं। PWM सरल व सस्ता है; MPPT अतिरिक्त वोल्टेज को उपयोगी चार्ज करंट में बदलकर ज़्यादा ऊर्जा देता है।" } } ],
+          "quiz": [ { "id": "s3-1", "question": { "en-IN": "Which controller usually harvests more energy?", "hi-IN": "कौन-सा कंट्रोलर ज़्यादा ऊर्जा प्राप्त करता है?" }, "options": [ { "id": "a", "label": "MPPT", "icon": "tune" }, { "id": "b", "label": "PWM", "icon": "settings" }, { "id": "c", "label": "Plain switch", "icon": "toggle_on" } ], "correctOptionId": "a", "explanation": { "en-IN": "MPPT tracks the panel's maximum power point.", "hi-IN": "MPPT पैनल के अधिकतम पावर बिंदु पर काम करता है।" } } ]
+        },
+        {
+          "id": "solar-4", "number": 4, "title": "Battery Types & Care", "subtitle": "Lead-acid and lithium safety.", "durationLabel": "6 min", "icon": "battery_charging_full",
+          "parts": [ { "label": { "en-IN": "Part 1: Common types", "hi-IN": "भाग 1: सामान्य प्रकार" }, "script": { "en-IN": "Solar systems commonly use tubular lead-acid or lithium batteries. Lithium lasts longer and charges faster but needs a compatible BMS.", "hi-IN": "सोलर सिस्टम में ट्यूबलर लीड-एसिड या लिथियम बैटरी इस्तेमाल होती है। लिथियम ज़्यादा टिकती है और तेज़ चार्ज होती है, पर उसे सही BMS चाहिए।" } }, { "label": { "en-IN": "Part 2: Depth of discharge", "hi-IN": "भाग 2: डिस्चार्ज सीमा" }, "script": { "en-IN": "Do not regularly drain a lead-acid battery below 50 percent. Deep discharge shortens its life sharply.", "hi-IN": "लीड-एसिड बैटरी को रोज़ 50 प्रतिशत से नीचे न खाली करें। गहरा डिस्चार्ज उसकी उम्र घटा देता है।" } }, { "label": { "en-IN": "Part 3: Safe placement", "hi-IN": "भाग 3: सुरक्षित स्थान" }, "script": { "en-IN": "Keep batteries in a cool, ventilated place away from sparks and direct sun. Use proper fuses on the battery cable.", "hi-IN": "बैटरी को ठंडी, हवादार जगह रखें, चिंगारी और सीधी धूप से दूर। बैटरी तार पर सही फ्यूज़ लगाएँ।" } } ],
+          "keyTerms": [ { "term": "BMS", "meaning": { "en-IN": "Battery Management System that protects lithium cells.", "hi-IN": "लिथियम सेल की सुरक्षा करने वाला बैटरी मैनेजमेंट सिस्टम।" } } ],
+          "doubts": [ { "keywords": ["battery", "बैटरी"], "answer": { "en-IN": "Keep lead-acid above 50 percent charge, ventilate the battery room, and fit a fuse close to the battery terminal.", "hi-IN": "लीड-एसिड बैटरी 50 प्रतिशत से ऊपर रखें, हवादार जगह रखें और बैटरी टर्मिनल के पास फ्यूज लगाएँ।" } } ],
+          "quiz": [ { "id": "s4-1", "question": { "en-IN": "How low should a lead-acid battery usually be drained?", "hi-IN": "लीड-एसिड बैटरी को आमतौर पर कितना खाली करें?" }, "options": [ { "id": "a", "label": "Not below 50%", "icon": "battery_50" }, { "id": "b", "label": "Down to 0%", "icon": "battery_alert" }, { "id": "c", "label": "It does not matter", "icon": "help" } ], "correctOptionId": "a", "explanation": { "en-IN": "Deep discharge greatly reduces lead-acid battery life.", "hi-IN": "गहरा डिस्चार्ज बैटरी की उम्र बहुत घटाता है।" } } ]
+        },
+        {
+          "id": "solar-5", "number": 5, "title": "Inverter Basics", "subtitle": "Turning DC into usable AC.", "durationLabel": "6 min", "icon": "electric_bolt",
+          "parts": [ { "label": { "en-IN": "Part 1: DC to AC", "hi-IN": "भाग 1: DC से AC" }, "script": { "en-IN": "An inverter converts battery DC into AC electricity for household appliances. Pure sine wave inverters suit sensitive electronics and motors.", "hi-IN": "इन्वर्टर बैटरी के DC को घर के AC में बदलता है। शुद्ध साइन वेव इन्वर्टर संवेदनशील उपकरणों और मोटरों के लिए उपयुक्त है।" } }, { "label": { "en-IN": "Part 2: Sizing", "hi-IN": "भाग 2: सही आकार" }, "script": { "en-IN": "Add the wattage of appliances you may run at once, then choose an inverter with comfortable headroom. Motors need extra starting capacity.", "hi-IN": "एक साथ चलने वाले उपकरणों की वाटेज जोड़ें, फिर थोड़ा अतिरिक्त मार्जिन रखकर इन्वर्टर चुनें। मोटरों को शुरुआत में ज़्यादा क्षमता चाहिए।" } }, { "label": { "en-IN": "Part 3: Ventilation", "hi-IN": "भाग 3: हवादार जगह" }, "script": { "en-IN": "Mount the inverter on a wall with clear airflow and keep dust out. Do not cover its cooling vents.", "hi-IN": "इन्वर्टर दीवार पर हवा के प्रवाह वाली जगह लगाएँ और धूल से बचाएँ। इसके कूलिंग छिद्र ढकें नहीं।" } } ],
+          "keyTerms": [ { "term": "Inverter", "meaning": { "en-IN": "A device that changes DC electricity into AC.", "hi-IN": "DC बिजली को AC में बदलने वाला उपकरण।" } } ],
+          "doubts": [ { "keywords": ["inverter", "इन्वर्टर"], "answer": { "en-IN": "The inverter turns battery DC into household AC. Size it for the total watts you run simultaneously, with extra margin for motor starts.", "hi-IN": "इन्वर्टर बैटरी DC को घर के AC में बदलता है। एक साथ चलने वाले कुल वाट + मोटर शुरुआती मार्जिन के अनुसार आकार चुनें।" } } ],
+          "quiz": [ { "id": "s5-1", "question": { "en-IN": "What does an inverter do?", "hi-IN": "इन्वर्टर क्या करता है?" }, "options": [ { "id": "a", "label": "Converts DC to AC", "icon": "electric_bolt" }, { "id": "b", "label": "Stores sunlight", "icon": "wb_sunny" }, { "id": "c", "label": "Increases panel tilt", "icon": "solar_power" } ], "correctOptionId": "a", "explanation": { "en-IN": "Inverters convert DC from panels or battery into AC.", "hi-IN": "इन्वर्टर पैनल/बैटरी के DC को AC में बदलते हैं।" } } ]
+        },
+        {
+          "id": "solar-6", "number": 6, "title": "DC & AC Protection", "subtitle": "Fuses, breakers and surge arresters.", "durationLabel": "6 min", "icon": "health_and_safety",
+          "parts": [ { "label": { "en-IN": "Part 1: DC side", "hi-IN": "भाग 1: DC पक्ष" }, "script": { "en-IN": "Put a DC fuse or breaker near the battery and another in the combiner box for the panel strings. DC arcs do not self-extinguish like AC, so use DC-rated parts.", "hi-IN": "बैटरी के पास DC फ्यूज या ब्रेकर लगाएँ और पैनल स्ट्रिंग के लिए कम्बाइनर बॉक्स में अलग लगाएँ। DC आर्क अपने आप बुझता नहीं, इसलिए DC-रेटेड पार्ट इस्तेमाल करें।" } }, { "label": { "en-IN": "Part 2: AC side", "hi-IN": "भाग 2: AC पक्ष" }, "script": { "en-IN": "Use an AC distribution board with an MCB for the inverter output and an earth connection for the frame.", "hi-IN": "इन्वर्टर आउटपुट के लिए MCB वाला AC डिस्ट्रीब्यूशन बोर्ड और फ्रेम के लिए अर्थ कनेक्शन रखें।" } }, { "label": { "en-IN": "Part 3: Lightning", "hi-IN": "भाग 3: बिजली गिरना" }, "script": { "en-IN": "In lightning-prone areas install a surge protection device and proper earthing for the array and inverter.", "hi-IN": "बिजली गिरने वाले इलाकों में सर्ज प्रोटेक्शन डिवाइस और पैनल व इन्वर्टर के लिए सही अर्थिंग लगाएँ।" } } ],
+          "keyTerms": [ { "term": "Combiner box", "meaning": { "en-IN": "A box where multiple panel strings join with fuses.", "hi-IN": "जहाँ कई पैनल स्ट्रिंग फ्यूज़ के साथ मिलती हैं।" } } ],
+          "doubts": [ { "keywords": ["fuse", "protection", "फ्यूज", "सुरक्षा"], "answer": { "en-IN": "Use DC-rated fuses on battery and panel strings, an AC MCB on inverter output, and surge protection with earthing.", "hi-IN": "बैटरी व पैनल स्ट्रिंग पर DC फ्यूज़, इन्वर्टर आउटपुट पर AC MCB और अर्थिंग के साथ सर्ज सुरक्षा लगाएँ।" } } ],
+          "quiz": [ { "id": "s6-1", "question": { "en-IN": "Why use DC-rated fuses on solar DC wiring?", "hi-IN": "सोलर DC वायरिंग पर DC-रेटेड फ्यूज़ क्यों?" }, "options": [ { "id": "a", "label": "DC arcs are harder to extinguish", "icon": "flash_on" }, { "id": "b", "label": "They are cheaper always", "icon": "savings" }, { "id": "c", "label": "They change colour", "icon": "palette" } ], "correctOptionId": "a", "explanation": { "en-IN": "DC current has no zero-crossing, so arcs persist.", "hi-IN": "DC करंट में शून्य-क्रॉसिंग नहीं होती, इसलिए आर्क टिका रहता है।" } } ]
+        },
+        {
+          "id": "solar-7", "number": 7, "title": "Earthing & Lightning", "subtitle": "Protect people, panels and equipment.", "durationLabel": "5 min", "icon": "bolt",
+          "parts": [ { "label": { "en-IN": "Part 1: Two earths", "hi-IN": "भाग 1: दो अर्थिंग" }, "script": { "en-IN": "Keep DC earthing and AC earthing separate up to the common earth pit, as recommended for solar systems. Bond all metal frames to earth.", "hi-IN": "सोलर सिस्टम में DC अर्थिंग और AC अर्थिंग को सामान्य अर्थ पिट तक अलग रखें। सभी धातु फ्रेम को अर्थ से जोड़ें।" } }, { "label": { "en-IN": "Part 2: Electrode", "hi-IN": "भाग 2: इलेक्ट्रोड" }, "script": { "en-IN": "Use a proper copper-bonded earth rod or plate in moist soil and test earth resistance with a suitable meter.", "hi-IN": "नम मिट्टी में ताँबे-चढ़ा अर्थ रॉड या प्लेट लगाएँ और उपयुक्त मीटर से अर्थ प्रतिरोध जाँचें।" } }, { "label": { "en-IN": "Part 3: Inspection", "hi-IN": "भाग 3: निरीक्षण" }, "script": { "en-IN": "Inspect earth joints before the monsoon every year; corrosion can break a once-good connection.", "hi-IN": "हर साल मानसून से पहले अर्थ जोड़ों की जाँच करें; जंग अच्छे कनेक्शन को भी खराब कर सकती है।" } } ],
+          "keyTerms": [ { "term": "Earth resistance", "meaning": { "en-IN": "Resistance of the earth path; lower is safer.", "hi-IN": "अर्थ पथ का प्रतिरोध; कम होना सुरक्षित है।" } } ],
+          "doubts": [ { "keywords": ["earthing", "lightning", "अर्थिंग", "बिजली"], "answer": { "en-IN": "Bond metal frames to earth, keep DC and AC earths separate until the common pit, and check earth resistance before monsoon.", "hi-IN": "धातु फ्रेम अर्थ से जोड़ें, DC व AC अर्थ को सामान्य पिट तक अलग रखें और मानसून से पहले अर्थ प्रतिरोध जाँचें।" } } ],
+          "quiz": [ { "id": "s7-1", "question": { "en-IN": "When should earth joints be inspected?", "hi-IN": "अर्थ जोड़ कब जाँचने चाहिए?" }, "options": [ { "id": "a", "label": "Before every monsoon", "icon": "rainy" }, { "id": "b", "label": "Only once at install", "icon": "install_desktop" }, { "id": "c", "label": "Never", "icon": "block" } ], "correctOptionId": "a", "explanation": { "en-IN": "Monsoon moisture accelerates corrosion at earth joints.", "hi-IN": "मानसून की नमी अर्थ जोड़ों में जंग तेज़ करती है।" } } ]
+        },
+        {
+          "id": "solar-8", "number": 8, "title": "Testing & Maintenance", "subtitle": "A simple monthly checklist.", "durationLabel": "5 min", "icon": "fact_check",
+          "parts": [ { "label": { "en-IN": "Part 1: Visual check", "hi-IN": "भाग 1: दृश्य जाँच" }, "script": { "en-IN": "Look for cracked glass, loose clips, burnt connectors and dust on panels. Clean panels early morning with water and a soft cloth when safe.", "hi-IN": "टूटा काँच, ढीले क्लिप, जले कनेक्टर और पैनल पर धूल देखें। सुरक्षित होने पर सुबह पैनल पानी और मुलायम कपड़े से साफ़ करें।" } }, { "label": { "en-IN": "Part 2: Read the meters", "hi-IN": "भाग 2: मीटर पढ़ें" }, "script": { "en-IN": "Compare generated units with the expected seasonal output. A sudden drop often points to a blown fuse, bad connection or shaded string.", "hi-IN": "बने यूनिट्स की तुलना मौसम के अनुसार अपेक्षित उत्पादन से करें। अचानक गिरावट अक्सर फ्यूज, ढीले जोड़ या छाया की ओर इशारा करती है।" } }, { "label": { "en-IN": "Part 3: Keep records", "hi-IN": "भाग 3: रिकॉर्ड रखें" }, "script": { "en-IN": "Log faults, cleaning dates and battery voltage readings. A simple notebook prevents repeat mistakes.", "hi-IN": "खराबी, सफ़ाई की तारीख और बैटरी वोल्टेज लिख रखें। एक साधारण डायरी बार-बार होने वाली गलतियाँ रोकती है।" } } ],
+          "keyTerms": [ { "term": "String", "meaning": { "en-IN": "A group of solar panels connected in series.", "hi-IN": "सीरीज़ में जुड़े सोलर पैनलों का समूह।" } } ],
+          "doubts": [ { "keywords": ["maintenance", "clean", "सफ़ाई", "रखरखाव"], "answer": { "en-IN": "Check visually for damage, keep panels clean, compare meter readings every month, and record battery voltage.", "hi-IN": "नुकसान की दृश्य जाँच करें, पैनल साफ़ रखें, हर महीने मीटर पढ़ें और बैटरी वोल्टेज लिखें।" } } ],
+          "quiz": [ { "id": "s8-1", "question": { "en-IN": "What often causes a sudden drop in solar output?", "hi-IN": "सोलर उत्पादन अचानक क्यों गिर सकता है?" }, "options": [ { "id": "a", "label": "Blown fuse or shaded string", "icon": "warning" }, { "id": "b", "label": "Clean panels", "icon": "cleaning_services" }, { "id": "c", "label": "New notebook", "icon": "book" } ], "correctOptionId": "a", "explanation": { "en-IN": "Check fuses, connections and shading when output drops suddenly.", "hi-IN": "अचानक गिरावट पर फ्यूज़, जोड़ और छाया जाँचें।" } } ]
+        }
+      ]
+    }
+  ]
+}

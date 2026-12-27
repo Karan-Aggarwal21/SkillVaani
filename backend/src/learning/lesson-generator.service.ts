@@ -1,0 +1,333 @@
+import { BadRequestException, Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { EnvService } from '../config/env';
+import { CoursesService } from '../courses/courses.service';
+import { Lesson } from '../courses/course.types';
+import { CommunityService } from '../community/community.service';
+import { SupabaseService } from '../database/supabase.service';
+import { SarvamLlmService } from '../sarvam/sarvam-llm.service';
+import { SarvamService } from '../sarvam/sarvam.service';
+
+export interface EquipmentContext {
+  niche: string;
+  equipmentType: string;
+  brand?: string;
+  model?: string;
+  manufacturingYear?: string;
+  problem: string;
+}
+
+export interface GeneratedLesson extends Lesson {
+  isGenerated: true;
+  languageCode: string;
+  context: EquipmentContext;
+  researchSummary: string;
+  communitySources: Array<{ id: string; contributorName: string; yearsExperience: number }>;
+  modelsUsed: { research: string; content: string };
+  createdAt: string;
+}
+
+interface ResearchBrief {
+  technicalSummary: string;
+  safetyWarnings: string[];
+  components: Array<{ name: string; role: string }>;
+  diagnosticSteps: string[];
+  commonPitfalls: string[];
+}
+
+interface ContentLessonDraft {
+  title: string;
+  subtitle: string;
+  durationLabel: string;
+  parts: Array<{ label: string; script: string }>;
+  keyTerms: Array<{ term: string; meaning: string }>;
+  quiz: Array<{
+    question: string;
+    options: Array<{ id: string; label: string; icon: string }>;
+    correctOptionId: string;
+    explanation: string;
+  }>;
+}
+
+const NICHE_ICONS: Record<string, string> = {
+  'ac repair': 'ac_unit',
+  'electrical work': 'bolt',
+  plumbing: 'plumbing',
+  tailoring: 'checkroom',
+  'mobile repair': 'smartphone',
+  'solar technician': 'solar_power',
+};
+
+@Injectable()
+export class LessonGeneratorService implements OnModuleInit {
+  private readonly logger = new Logger(LessonGeneratorService.name);
+  private readonly filePath: string;
+  private lessons: GeneratedLesson[];
+
+  constructor(
+    private readonly env: EnvService,
+    private readonly courses: CoursesService,
+    private readonly community: CommunityService,
+    private readonly sarvam: SarvamService,
+    private readonly llm: SarvamLlmService,
+    private readonly supabase: SupabaseService,
+  ) {
+    const dataDir = resolve(__dirname, '..', '..', 'data');
+    mkdirSync(dataDir, { recursive: true });
+    this.filePath = join(dataDir, 'generated-lessons.json');
+    this.lessons = this.load();
+  }
+
+  async onModuleInit(): Promise<void> {
+    const client = this.supabase.client;
+    if (!client) return;
+
+    const { data, error } = await client
+      .from('generated_lessons')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(30);
+
+    if (error) {
+      this.logger.warn(`Supabase generated_lessons load failed: ${error.message}`);
+      return;
+    }
+
+    if (data?.length) {
+      this.lessons = data.map((row, idx) => ({
+        id: row.id,
+        isGenerated: true,
+        languageCode: row.language_code,
+        number: data.length - idx,
+        title: row.title,
+        subtitle: row.subtitle,
+        durationLabel: row.duration_label,
+        icon: row.icon,
+        context: row.context as EquipmentContext,
+        parts: row.parts as GeneratedLesson['parts'],
+        keyTerms: row.key_terms as GeneratedLesson['keyTerms'],
+        doubts: [],
+        quiz: row.quiz as GeneratedLesson['quiz'],
+        researchSummary: row.research_summary ?? '',
+        communitySources: (row.community_sources as GeneratedLesson['communitySources']) ?? [],
+        modelsUsed: (row.models_used as GeneratedLesson['modelsUsed']) ?? { research: '', content: '' },
+        createdAt: row.created_at,
+      }));
+    }
+  }
+
+  private load(): GeneratedLesson[] {
+    if (!existsSync(this.filePath)) return [];
+    try {
+      const parsed = JSON.parse(readFileSync(this.filePath, 'utf8')) as GeneratedLesson[];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private save(newLesson?: GeneratedLesson): void {
+    if (this.supabase.isEnabled && newLesson) {
+      void this.persistLessonToSupabase(newLesson);
+      return;
+    }
+    if (!this.supabase.isEnabled) {
+      writeFileSync(this.filePath, JSON.stringify(this.lessons.slice(0, 30), null, 2), 'utf8');
+    }
+  }
+
+  private async persistLessonToSupabase(lesson: GeneratedLesson): Promise<void> {
+    const client = this.supabase.client;
+    if (!client) return;
+    const { error } = await client.from('generated_lessons').insert({
+      id: lesson.id,
+      learner_id: this.env.learnerId,
+      language_code: lesson.languageCode,
+      title: lesson.title,
+      subtitle: lesson.subtitle,
+      duration_label: lesson.durationLabel,
+      icon: lesson.icon,
+      context: lesson.context,
+      parts: lesson.parts,
+      key_terms: lesson.keyTerms,
+      quiz: lesson.quiz,
+      research_summary: lesson.researchSummary,
+      community_sources: lesson.communitySources,
+      models_used: lesson.modelsUsed,
+      created_at: lesson.createdAt,
+    });
+    if (error) this.logger.warn(`Supabase generated_lessons insert failed: ${error.message}`);
+  }
+
+  list(): GeneratedLesson[] {
+    return this.lessons;
+  }
+
+  findById(lessonId: string): GeneratedLesson | undefined {
+    return this.lessons.find((l) => l.id === lessonId);
+  }
+
+  async generate(input: {
+    niche: string;
+    equipmentType: string;
+    brand?: string;
+    model?: string;
+    manufacturingYear?: string;
+    problem?: string;
+    languageCode: string;
+    file?: Express.Multer.File;
+  }): Promise<GeneratedLesson> {
+    const lang = this.courses.getLanguage(input.languageCode);
+    if (!lang) throw new BadRequestException(`Unsupported language_code: ${input.languageCode}`);
+
+    let problem = (input.problem ?? '').trim();
+    if (!problem && input.file?.buffer?.length) {
+      const stt = await this.sarvam.transcribe(
+        input.file,
+        input.languageCode,
+        [input.niche, input.equipmentType, input.brand ?? '', input.model ?? ''].filter(Boolean),
+      );
+      problem = stt.transcript;
+    }
+    if (!problem) {
+      throw new BadRequestException('Describe the problem in text or voice');
+    }
+
+    const context: EquipmentContext = {
+      niche: input.niche.trim(),
+      equipmentType: input.equipmentType.trim(),
+      brand: input.brand?.trim() || undefined,
+      model: input.model?.trim() || undefined,
+      manufacturingYear: input.manufacturingYear?.trim() || undefined,
+      problem,
+    };
+
+    const communityTips = await this.community.searchRelevant(
+      `${context.equipmentType} ${context.model ?? ''} ${context.problem}`,
+      context.niche,
+      context.brand,
+      3,
+    );
+
+    const communityBlock = communityTips.length
+      ? communityTips
+          .map(
+            (t) =>
+              `- Expert ${t.contributorName} (${t.yearsExperience} yrs exp, ${t.brand} ${t.model}): ${t.practicalObservations} Recommendation: ${t.recommendations}`,
+          )
+          .join('\n')
+      : 'None available yet for this exact model.';
+
+    // Stage 1: Research LLM (Technical manuals, components, safety & diagnostics)
+    const researchPrompt = [
+      `Niche: ${context.niche}`,
+      `Equipment: ${context.equipmentType}`,
+      `Brand: ${context.brand ?? 'Unspecified'}`,
+      `Model: ${context.model ?? 'Unspecified'}`,
+      `Manufacturing Year: ${context.manufacturingYear ?? 'Unspecified'}`,
+      `Learner Goal / Problem: ${context.problem}`,
+      `Verified Field Expert Tips:\n${communityBlock}`,
+    ].join('\n');
+
+    const researchRes = await this.llm.chatComplete({
+      model: this.env.researchModel,
+      maxTokens: 1800,
+      temperature: 0.3,
+      reasoningEffort: 'none',
+      jsonMode: true,
+      messages: [
+        {
+          role: 'system',
+          content:
+            'You are the SkillVaani Technical Research LLM for Indian vocational technicians. Return ONLY valid JSON with keys: technicalSummary (string), safetyWarnings (string[]), components (array of {name, role}), diagnosticSteps (string[]), commonPitfalls (string[]). Include exact technical terms, standard values/pressures/ratings where relevant, and integrate any verified field expert tips.',
+        },
+        { role: 'user', content: researchPrompt },
+      ],
+    });
+
+    const brief = this.llm.parseJson<ResearchBrief>(researchRes.content);
+
+    // Stage 2: Content LLM (Sarvam 105B — regional-language voice-friendly lesson)
+    const contentRes = await this.llm.chatComplete({
+      model: this.env.contentModel,
+      maxTokens: 2200,
+      temperature: 0.4,
+      reasoningEffort: 'none',
+      jsonMode: true,
+      messages: [
+        {
+          role: 'system',
+          content: `You are the SkillVaani Content LLM. Convert the technical research into a simple, practical, voice-first vocational lesson in ${lang.label} (${lang.sublabel}, code ${lang.code}).
+Rules:
+1. Speak warmly and clearly for an Indian technician. Keep each part's script under 750 characters so TTS sounds crisp.
+2. Preserve important English technical terms intact (e.g., Compressor, Refrigerant, R22, MCB, Capacitor, Flare Nut, Capillary Tube, Multimeter) inside the regional-language explanation.
+3. Return ONLY valid JSON with keys:
+   - title (short, clear title in English/regional mix)
+   - subtitle (short equipment + goal summary)
+   - durationLabel (e.g. "4 min audio")
+   - parts: array of 3 objects { label, script } (in ${lang.label})
+   - keyTerms: array of 3 objects { term (English technical term), meaning (simple explanation in ${lang.label}) }
+   - quiz: array of 2 objects { question (in ${lang.label}), options: 3 objects { id ("a"|"b"|"c"), label (in ${lang.label}), icon (Material Symbol name like "bolt", "warning", "build", "check_circle") }, correctOptionId, explanation (in ${lang.label}) }`,
+        },
+        {
+          role: 'user',
+          content: `Equipment Context:\n${researchPrompt}\n\nTechnical Research Brief:\n${JSON.stringify(brief)}`,
+        },
+      ],
+    });
+
+    const draft = this.llm.parseJson<ContentLessonDraft>(contentRes.content);
+    const id = `gen-${randomUUID().slice(0, 8)}`;
+    const icon = NICHE_ICONS[context.niche.toLowerCase()] ?? 'handyman';
+    const langCode = lang.code;
+
+    const lesson: GeneratedLesson = {
+      id,
+      isGenerated: true,
+      languageCode: langCode,
+      number: this.lessons.length + 1,
+      title: draft.title || `${context.brand ?? context.niche} — ${context.equipmentType}`,
+      subtitle: draft.subtitle || context.problem.slice(0, 80),
+      durationLabel: draft.durationLabel || '4 min audio',
+      icon,
+      parts: (draft.parts ?? []).slice(0, 4).map((p, idx) => ({
+        label: { [langCode]: p.label || `Part ${idx + 1}`, 'en-IN': p.label || `Part ${idx + 1}` },
+        script: { [langCode]: p.script, 'en-IN': p.script },
+      })),
+      keyTerms: (draft.keyTerms ?? []).slice(0, 4).map((kt) => ({
+        term: kt.term,
+        meaning: { [langCode]: kt.meaning, 'en-IN': kt.meaning },
+      })),
+      doubts: [],
+      quiz: (draft.quiz ?? []).slice(0, 3).map((q, idx) => ({
+        id: `${id}-q${idx + 1}`,
+        question: { [langCode]: q.question, 'en-IN': q.question },
+        options: (q.options ?? []).slice(0, 3).map((o, oIdx) => ({
+          id: o.id || ['a', 'b', 'c'][oIdx] || String(oIdx),
+          label: o.label,
+          icon: o.icon || 'build',
+        })),
+        correctOptionId: q.correctOptionId || 'a',
+        explanation: { [langCode]: q.explanation, 'en-IN': q.explanation },
+      })),
+      context,
+      researchSummary: brief.technicalSummary || '',
+      communitySources: communityTips.map((t) => ({
+        id: t.id,
+        contributorName: t.contributorName,
+        yearsExperience: t.yearsExperience,
+      })),
+      modelsUsed: {
+        research: researchRes.model,
+        content: contentRes.model,
+      },
+      createdAt: new Date().toISOString(),
+    };
+
+    this.lessons.unshift(lesson);
+    this.save(lesson);
+    return lesson;
+  }
+}

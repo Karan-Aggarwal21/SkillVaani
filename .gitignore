@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+backend/data/audio-cache/
+backend/data/progress.json
+*.log
+frontend/.next/
+backend/data/community-audio/
+backend/data/generated-lessons.json

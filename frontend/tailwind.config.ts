@@ -1,0 +1,58 @@
+import type { Config } from 'tailwindcss';
+
+const config: Config = {
+  content: ['./src/**/*.{js,ts,jsx,tsx,mdx}'],
+  theme: {
+    extend: {
+      colors: {
+        success: '#166534',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        warning: '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'primary-soft': '#E9F3EE',
+        'saffron-soft': '#FFEDE4',
+        'light-primary': '#004337',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F5C4D',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#944A00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FF9238',
+        'light-on-secondary-container': '#301400',
+        'light-tertiary': '#602B1F',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF9F4',
+        'light-on-background': '#1C1C19',
+        'light-surface': '#FCF9F4',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3EE',
+        'light-surface-container': '#F0EDE9',
+        'light-surface-container-high': '#EBE8E3',
+        'light-on-surface': '#1C1C19',
+        'light-surface-variant': '#DBE5E0',
+        'light-on-surface-variant': '#3F4945',
+        'light-outline': '#6F7975',
+        'light-outline-variant': '#BFC9C4',
+      },
+      fontFamily: {
+        display: ['"Yrsa"', 'serif'],
+        headline: ['"Yrsa"', 'serif'],
+        title: ['"Merriweather Sans"', 'sans-serif'],
+        body: ['"Merriweather Sans"', 'sans-serif'],
+        label: ['"Merriweather Sans"', 'sans-serif'],
+        mono: ['"Spline Sans Mono"', 'monospace'],
+      },
+    },
+  },
+  plugins: [],
+};
+
+export default config;
