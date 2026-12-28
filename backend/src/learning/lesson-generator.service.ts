@@ -9,6 +9,7 @@ import { CommunityService } from '../community/community.service';
 import { SupabaseService } from '../database/supabase.service';
 import { SarvamLlmService } from '../sarvam/sarvam-llm.service';
 import { SarvamService } from '../sarvam/sarvam.service';
+import { WebSearchService } from './web-search.service';
 
 export interface EquipmentContext {
   niche: string;
@@ -25,6 +26,7 @@ export interface GeneratedLesson extends Lesson {
   context: EquipmentContext;
   researchSummary: string;
   communitySources: Array<{ id: string; contributorName: string; yearsExperience: number }>;
+  webSources: Array<{ title: string; url: string }>;
   modelsUsed: { research: string; content: string };
   createdAt: string;
 }
@@ -35,6 +37,8 @@ interface ResearchBrief {
   components: Array<{ name: string; role: string }>;
   diagnosticSteps: string[];
   commonPitfalls: string[];
+  sources?: string[];
+  unverified?: boolean;
 }
 
 interface ContentLessonDraft {
@@ -73,6 +77,7 @@ export class LessonGeneratorService implements OnModuleInit {
     private readonly sarvam: SarvamService,
     private readonly llm: SarvamLlmService,
     private readonly supabase: SupabaseService,
+    private readonly webSearch: WebSearchService,
   ) {
     const dataDir = resolve(__dirname, '..', '..', 'data');
     mkdirSync(dataDir, { recursive: true });
@@ -112,6 +117,7 @@ export class LessonGeneratorService implements OnModuleInit {
         quiz: row.quiz as GeneratedLesson['quiz'],
         researchSummary: row.research_summary ?? '',
         communitySources: (row.community_sources as GeneratedLesson['communitySources']) ?? [],
+        webSources: [],
         modelsUsed: (row.models_used as GeneratedLesson['modelsUsed']) ?? { research: '', content: '' },
         createdAt: row.created_at,
       }));
@@ -122,7 +128,23 @@ export class LessonGeneratorService implements OnModuleInit {
     if (!existsSync(this.filePath)) return [];
     try {
       const parsed = JSON.parse(readFileSync(this.filePath, 'utf8')) as GeneratedLesson[];
-      return Array.isArray(parsed) ? parsed : [];
+      if (!Array.isArray(parsed)) return [];
+      // Clean up legacy entries where non-English text was duplicated under 'en-IN'
+      return parsed.map((lesson) => {
+        if (!lesson.languageCode || lesson.languageCode === 'en-IN') return lesson;
+        const lc = lesson.languageCode;
+        return {
+          ...lesson,
+          parts: (lesson.parts ?? []).map((p) => ({
+            label: p.label?.[lc] ? { [lc]: p.label[lc] } : p.label,
+            script: p.script?.[lc] ? { [lc]: p.script[lc] } : p.script,
+          })),
+          keyTerms: (lesson.keyTerms ?? []).map((kt) => ({
+            ...kt,
+            meaning: kt.meaning?.[lc] ? { [lc]: kt.meaning[lc] } : kt.meaning,
+          })),
+        };
+      });
     } catch {
       return [];
     }
@@ -220,7 +242,18 @@ export class LessonGeneratorService implements OnModuleInit {
           .join('\n')
       : 'None available yet for this exact model.';
 
-    // Stage 1: Research LLM (Technical manuals, components, safety & diagnostics)
+    const webResults = await this.webSearch.search(
+      [context.brand, context.model, context.equipmentType, context.problem].filter(Boolean).join(' '),
+      'Verify technical specifications, common faults, and repair guidance for this exact equipment before writing a vocational lesson',
+    );
+    const webBlock = webResults.length
+      ? webResults
+          .slice(0, 5)
+          .map((r, i) => `[${i + 1}] ${r.title} (${r.url}): ${r.snippet}`)
+          .join('\n')
+      : 'None available — do not invent model-specific facts or numbers.';
+
+    // Stage 1: Research LLM (grounded in web evidence + field expert tips)
     const researchPrompt = [
       `Niche: ${context.niche}`,
       `Equipment: ${context.equipmentType}`,
@@ -229,6 +262,7 @@ export class LessonGeneratorService implements OnModuleInit {
       `Manufacturing Year: ${context.manufacturingYear ?? 'Unspecified'}`,
       `Learner Goal / Problem: ${context.problem}`,
       `Verified Field Expert Tips:\n${communityBlock}`,
+      `Web Search Evidence:\n${webBlock}`,
     ].join('\n');
 
     const researchRes = await this.llm.chatComplete({
@@ -241,13 +275,18 @@ export class LessonGeneratorService implements OnModuleInit {
         {
           role: 'system',
           content:
-            'You are the SkillVaani Technical Research LLM for Indian vocational technicians. Return ONLY valid JSON with keys: technicalSummary (string), safetyWarnings (string[]), components (array of {name, role}), diagnosticSteps (string[]), commonPitfalls (string[]). Include exact technical terms, standard values/pressures/ratings where relevant, and integrate any verified field expert tips.',
+            'You are the SkillVaani Technical Research LLM for Indian vocational technicians. Return ONLY valid JSON with keys: technicalSummary (string), safetyWarnings (string[]), components (array of {name, role}), diagnosticSteps (string[]), commonPitfalls (string[]), sources (string[] of URLs actually used), unverified (boolean). Base every model-specific fact, pressure, rating, or year claim ONLY on the provided Web Search Evidence or relevant Verified Field Expert Tips. Ignore expert tips about unrelated equipment. If exact specs are absent, state clearly that they are unavailable instead of guessing. Set unverified to true ONLY when you must rely on general knowledge without supporting evidence; when the general diagnosis is grounded in provided sources and unknown specs are stated as unavailable, set unverified to false. Never fabricate numbers or product details.',
         },
         { role: 'user', content: researchPrompt },
       ],
     });
 
     const brief = this.llm.parseJson<ResearchBrief>(researchRes.content);
+
+    const langInstruction =
+      lang.code === 'en-IN'
+        ? `Write EVERYTHING (title, subtitle, part labels, scripts, key-term meanings, quiz) in clear, simple English ONLY. Do NOT use Hindi, Tamil, or any other regional script.`
+        : `Write ALL prose, titles, subtitles, part labels, scripts, key-term meanings, quiz questions, option labels, and explanations in the NATIVE SCRIPT of ${lang.label} (${lang.sublabel}, code ${lang.code}) ONLY — never English or Romanized text, except short technical terms (e.g., MCB, R22, AC, Compressor, Multimeter).`;
 
     // Stage 2: Content LLM (Sarvam 105B — regional-language voice-friendly lesson)
     const contentRes = await this.llm.chatComplete({
@@ -259,17 +298,17 @@ export class LessonGeneratorService implements OnModuleInit {
       messages: [
         {
           role: 'system',
-          content: `You are the SkillVaani Content LLM. Convert the technical research into a simple, practical, voice-first vocational lesson in ${lang.label} (${lang.sublabel}, code ${lang.code}).
+          content: `You are the SkillVaani Content LLM. Convert the technical research into a simple, practical, voice-first vocational lesson in ${lang.label} (${lang.code}).
 Rules:
-1. Speak warmly and clearly for an Indian technician. Keep each part's script under 750 characters so TTS sounds crisp.
-2. Preserve important English technical terms intact (e.g., Compressor, Refrigerant, R22, MCB, Capacitor, Flare Nut, Capillary Tube, Multimeter) inside the regional-language explanation.
+1. ${langInstruction}
+2. Keep each part's script under 750 characters so Sarvam Bulbul TTS sounds crisp and natural.
 3. Return ONLY valid JSON with keys:
-   - title (short, clear title in English/regional mix)
-   - subtitle (short equipment + goal summary)
-   - durationLabel (e.g. "4 min audio")
-   - parts: array of 3 objects { label, script } (in ${lang.label})
+   - title (short, clear title in ${lang.label})
+   - subtitle (short equipment + goal summary in ${lang.label})
+   - durationLabel (e.g. "4 min")
+   - parts: array of 3 objects { label, script }
    - keyTerms: array of 3 objects { term (English technical term), meaning (simple explanation in ${lang.label}) }
-   - quiz: array of 2 objects { question (in ${lang.label}), options: 3 objects { id ("a"|"b"|"c"), label (in ${lang.label}), icon (Material Symbol name like "bolt", "warning", "build", "check_circle") }, correctOptionId, explanation (in ${lang.label}) }`,
+   - quiz: array of 2 objects { question, options: 3 objects { id ("a"|"b"|"c"), label, icon (Material Symbol name like "bolt", "warning", "build", "check_circle") }, correctOptionId, explanation }`,
         },
         {
           role: 'user',
@@ -283,42 +322,67 @@ Rules:
     const icon = NICHE_ICONS[context.niche.toLowerCase()] ?? 'handyman';
     const langCode = lang.code;
 
+    const fixScript = async (text: string): Promise<string> => {
+      const clean = (text ?? '').trim();
+      if (!clean) return clean;
+      if (langCode === 'en-IN' && /[\u0900-\u0D7F]/.test(clean)) {
+        return this.sarvam.translate(clean, 'en-IN', 'auto');
+      }
+      return clean;
+    };
+
+    const fixedParts = await Promise.all(
+      (draft.parts ?? []).slice(0, 4).map(async (p, idx) => {
+        const lbl = await fixScript(p.label || `Part ${idx + 1}`);
+        const scr = await fixScript(p.script);
+        return {
+          label: { [langCode]: lbl },
+          script: { [langCode]: scr },
+        };
+      }),
+    );
+
+    const fixedKeyTerms = await Promise.all(
+      (draft.keyTerms ?? []).slice(0, 4).map(async (kt) => ({
+        term: kt.term,
+        meaning: { [langCode]: await fixScript(kt.meaning) },
+      })),
+    );
+
     const lesson: GeneratedLesson = {
       id,
       isGenerated: true,
       languageCode: langCode,
       number: this.lessons.length + 1,
-      title: draft.title || `${context.brand ?? context.niche} — ${context.equipmentType}`,
-      subtitle: draft.subtitle || context.problem.slice(0, 80),
-      durationLabel: draft.durationLabel || '4 min audio',
+      title: (await fixScript(draft.title)) || `${context.brand ?? context.niche} — ${context.equipmentType}`,
+      subtitle: (await fixScript(draft.subtitle)) || context.problem.slice(0, 80),
+      durationLabel: draft.durationLabel || '4 min',
       icon,
-      parts: (draft.parts ?? []).slice(0, 4).map((p, idx) => ({
-        label: { [langCode]: p.label || `Part ${idx + 1}`, 'en-IN': p.label || `Part ${idx + 1}` },
-        script: { [langCode]: p.script, 'en-IN': p.script },
-      })),
-      keyTerms: (draft.keyTerms ?? []).slice(0, 4).map((kt) => ({
-        term: kt.term,
-        meaning: { [langCode]: kt.meaning, 'en-IN': kt.meaning },
-      })),
+      parts: fixedParts,
+      keyTerms: fixedKeyTerms,
       doubts: [],
       quiz: (draft.quiz ?? []).slice(0, 3).map((q, idx) => ({
         id: `${id}-q${idx + 1}`,
-        question: { [langCode]: q.question, 'en-IN': q.question },
+        question: { [langCode]: q.question },
         options: (q.options ?? []).slice(0, 3).map((o, oIdx) => ({
           id: o.id || ['a', 'b', 'c'][oIdx] || String(oIdx),
           label: o.label,
           icon: o.icon || 'build',
         })),
         correctOptionId: q.correctOptionId || 'a',
-        explanation: { [langCode]: q.explanation, 'en-IN': q.explanation },
+        explanation: { [langCode]: q.explanation },
       })),
       context,
-      researchSummary: brief.technicalSummary || '',
+      researchSummary: `${brief.unverified ? '[Unverified] ' : ''}${brief.technicalSummary || ''}`,
       communitySources: communityTips.map((t) => ({
         id: t.id,
         contributorName: t.contributorName,
         yearsExperience: t.yearsExperience,
       })),
+      webSources: webResults
+        .filter((r) => !brief.sources?.length || brief.sources.includes(r.url))
+        .slice(0, 5)
+        .map((r) => ({ title: r.title, url: r.url })),
       modelsUsed: {
         research: researchRes.model,
         content: contentRes.model,

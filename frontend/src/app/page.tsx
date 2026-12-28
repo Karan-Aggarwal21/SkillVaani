@@ -2,20 +2,16 @@
 
 import { AppShell } from '@/components/AppShell';
 import { AskDoubtView } from '@/components/AskDoubtView';
-import { CommunityView } from '@/components/CommunityView';
 import { CreateLessonView } from '@/components/CreateLessonView';
 import { DashboardView } from '@/components/DashboardView';
 import { HomeShowcaseView } from '@/components/HomeShowcaseView';
 import { Icon } from '@/components/Icon';
 import { LessonPlayerView } from '@/components/LessonPlayerView';
 import { OnboardingView } from '@/components/OnboardingView';
-import { QuizView } from '@/components/QuizView';
 import { localize, skillVaaniApi, synthesizeSpeech } from '@/lib/api';
 import type {
   Catalog,
-  ContributorStats,
   CourseDetail,
-  ExpertContribution,
   LearnerProgress,
   Lesson,
   ScreenId,
@@ -29,8 +25,6 @@ export default function SkillVaaniApp() {
   const [course, setCourse] = useState<CourseDetail | null>(null);
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
   const [generatedLessons, setGeneratedLessons] = useState<Lesson[]>([]);
-  const [communityEntries, setCommunityEntries] = useState<ExpertContribution[]>([]);
-  const [leaderboard, setLeaderboard] = useState<ContributorStats[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -92,25 +86,14 @@ export default function SkillVaaniApp() {
     [progress, showToast, stopAudio],
   );
 
-  const refreshCommunity = useCallback(async () => {
-    const [entries, board] = await Promise.all([
-      skillVaaniApi.getCommunity(),
-      skillVaaniApi.getLeaderboard(),
-    ]);
-    setCommunityEntries(entries);
-    setLeaderboard(board);
-  }, []);
-
   useEffect(() => {
     let mounted = true;
     (async () => {
       try {
-        const [cat, prog, gen, entries, board] = await Promise.all([
+        const [cat, prog, gen] = await Promise.all([
           skillVaaniApi.getCatalog(),
           skillVaaniApi.getProgress(),
           skillVaaniApi.getGeneratedLessons().catch(() => []),
-          skillVaaniApi.getCommunity().catch(() => []),
-          skillVaaniApi.getLeaderboard().catch(() => []),
         ]);
         const detail = await skillVaaniApi.getCourse(prog.courseId);
         if (!mounted) return;
@@ -118,8 +101,6 @@ export default function SkillVaaniApp() {
         setProgress(prog);
         setCourse(detail);
         setGeneratedLessons(gen);
-        setCommunityEntries(entries);
-        setLeaderboard(board);
         setActiveLesson(
           detail.lessons.find((l) => l.id === prog.currentLessonId) ?? detail.lessons[0],
         );
@@ -185,8 +166,20 @@ export default function SkillVaaniApp() {
     if (!activeLesson || !progress) return;
     const part = activeLesson.parts[idx] ?? activeLesson.parts[0];
     setPartIndex(idx);
+    const diffLang = Boolean(
+      activeLesson.isGenerated &&
+        activeLesson.languageCode &&
+        activeLesson.languageCode !== progress.languageCode,
+    );
+    const rawText = diffLang
+      ? part?.script?.[activeLesson.languageCode!] ?? localize(part?.script, progress.languageCode)
+      : localize(part?.script, progress.languageCode);
+    const textToSpeak =
+      !diffLang && part?.script?.[progress.languageCode]
+        ? rawText
+        : await skillVaaniApi.translate(rawText, progress.languageCode).catch(() => rawText);
     await speak(
-      localize(part?.script, progress.languageCode),
+      textToSpeak,
       `${activeLesson.title} (Part ${idx + 1})`,
       customPace,
     );
@@ -252,7 +245,7 @@ export default function SkillVaaniApp() {
     return (
       <HomeShowcaseView
         catalog={catalog}
-        communityCount={communityEntries.filter((e) => e.status === 'approved').length}
+        communityCount={0}
         selectedLanguageLabel={languageLabel}
         onGetStarted={() => navigate('onboarding')}
         onTryDemo={() => navigate('create')}
@@ -272,7 +265,6 @@ export default function SkillVaaniApp() {
           onPickCourse={(id) => void handlePickCourse(id)}
           onStartDashboard={() => navigate('dashboard')}
           onStartCreate={() => navigate('create')}
-          onBackHome={() => navigate('home')}
         />
         {toast && (
           <div
@@ -289,6 +281,7 @@ export default function SkillVaaniApp() {
   return (
     <AppShell
       active={screen}
+      languageCode={progress.languageCode}
       languageLabel={languageLabel}
       hasAudio={hasAudio}
       playing={playing}
@@ -350,31 +343,6 @@ export default function SkillVaaniApp() {
           onSpeak={(t, lbl) => void speak(t, lbl)}
           onTogglePlay={() => void toggleGlobalAudio()}
           onError={showToast}
-        />
-      )}
-
-      {screen === 'quiz' && (
-        <QuizView
-          lesson={lesson}
-          languageCode={progress.languageCode}
-          onFinish={(score, total) => {
-            void skillVaaniApi
-              .recordQuizScore(lesson.id, score, total)
-              .then(setProgress)
-              .catch((err) => showToast(err.message));
-          }}
-          onNavigate={navigate}
-          onError={showToast}
-        />
-      )}
-
-      {screen === 'community' && (
-        <CommunityView
-          entries={communityEntries}
-          leaderboard={leaderboard}
-          languageCode={progress.languageCode}
-          onRefresh={refreshCommunity}
-          onToast={showToast}
         />
       )}
 

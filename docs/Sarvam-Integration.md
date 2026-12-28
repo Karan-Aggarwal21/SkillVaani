@@ -32,3 +32,11 @@
 ## Technical-term preservation
 
 Scripts keep technical terms (MCB, Overload, Phase, Neutral, Earthing, MPPT, DC/AC, Capacitor) in their standard form; only surrounding explanation is simplified. Doubt answers and key-term lookups surface the term first, then the simple meaning.
+
+## Web grounding (TinyFish)
+
+`POST /v2/chat/completions` is closed-book: Sarvam removed wiki grounding for `sarvam-105b` and does not offer built-in web search on `/v2`. Without external evidence, the Research LLM invents plausible specs for unknown or fictional equipment.
+
+`WebSearchService` (`backend/src/learning/web-search.service.ts`) calls TinySearch (`GET https://api.search.tinyfish.ai`, header `X-API-Key: TINYFISH_API_KEY`) before Stage 1 lesson generation. Free Hobby allowance: 500 searches/hour, 30 requests/min; TinyFetch adds 1,000 URLs/day. Results cache in memory for one hour. Without a key or on upstream failure, search returns `[]` and generation continues with abstention rules rather than throwing.
+
+`LessonGeneratorService` injects web snippets and URLs into the research prompt and requires `sources` plus `unverified` in `ResearchBrief`. The prompt forbids invented specs, asks the model to state unavailable specifications explicitly, and sets `unverified` only when general claims lack supporting evidence; `researchSummary` gets an `[Unverified]` prefix in that case. `GeneratedLesson.webSources` exposes the citations in the UI. `LearningService.ask()` also instructs the conversation model not to invent model-specific values.

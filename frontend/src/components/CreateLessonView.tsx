@@ -1,6 +1,7 @@
 'use client';
 
 import { skillVaaniApi } from '@/lib/api';
+import { t } from '@/lib/i18n';
 import type { Lesson } from '@/types/skillvaani';
 import { useRef, useState } from 'react';
 import { Icon } from './Icon';
@@ -26,6 +27,8 @@ export function CreateLessonView({
   onError: (msg: string) => void;
 }) {
   const [niche, setNiche] = useState('AC Repair');
+  const [isCustomNiche, setIsCustomNiche] = useState(false);
+  const [customNiche, setCustomNiche] = useState('');
   const [equipmentType, setEquipmentType] = useState('');
   const [brand, setBrand] = useState('');
   const [manufacturingYear, setManufacturingYear] = useState('');
@@ -74,14 +77,15 @@ export function CreateLessonView({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!equipmentType.trim() || !problem.trim()) {
-      onError('Please specify equipment and what you want to learn.');
+    const activeNiche = customNiche.trim() || niche;
+    if (!activeNiche || !equipmentType.trim() || !problem.trim()) {
+      onError('Please specify trade, equipment, and what you want to learn.');
       return;
     }
     setGenerating(true);
     try {
       const lesson = await skillVaaniApi.generateLesson({
-        niche,
+        niche: activeNiche,
         equipmentType: equipmentType.trim(),
         brand: brand.trim() || undefined,
         model: model.trim() || undefined,
@@ -104,7 +108,9 @@ export function CreateLessonView({
     setManufacturingYear('2011');
     setModel('1.5T R22');
     setProblem(
-      'Explain the refrigerant system, common leak points, and safe gas pressure check for this 15-year-old Godrej AC.',
+      languageCode === 'hi-IN'
+        ? '15 साल पुराने Godrej Split AC के refrigerant system, आम leak points और सुरक्षित gas pressure check के बारे में बताएं।'
+        : 'Explain the refrigerant system, common leak points, and safe gas pressure check for this 15-year-old Godrej AC.',
     );
   }
 
@@ -113,10 +119,10 @@ export function CreateLessonView({
       <header className="pb-3 flex items-center justify-between gap-2 border-b border-light-outline-variant">
         <div>
           <span className="font-label text-[12px] text-light-secondary block">
-            Step 1 of 4 · Personalized Voice Lesson
+            {t(languageCode, 'step1Header')}
           </span>
           <h1 className="font-headline text-[24px] font-semibold text-light-on-surface">
-            Create Custom Voice Lesson
+            {t(languageCode, 'createCustomLesson')}
           </h1>
         </div>
         <span className="px-3 py-1 rounded-full bg-primary-soft text-light-primary font-label text-[12px] font-semibold">
@@ -124,18 +130,22 @@ export function CreateLessonView({
         </span>
       </header>
 
-      <section className="flex flex-col gap-2">
+      <section className="flex flex-col gap-2.5">
         <h2 className="font-title text-[16px] font-semibold text-light-on-surface">
-          1. Select Your Trade (Niche)
+          {t(languageCode, 'selectTrade')}
         </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
           {NICHES.map((n) => {
-            const selected = niche === n.name;
+            const selected = !isCustomNiche && !customNiche.trim() && niche === n.name;
             return (
               <button
                 key={n.name}
                 type="button"
-                onClick={() => setNiche(n.name)}
+                onClick={() => {
+                  setNiche(n.name);
+                  setIsCustomNiche(false);
+                  setCustomNiche('');
+                }}
                 className={`min-h-[52px] rounded-2xl p-2.5 flex items-center gap-2 border text-left ${
                   selected
                     ? 'bg-primary-soft border-2 border-light-primary text-light-primary'
@@ -147,20 +157,44 @@ export function CreateLessonView({
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setIsCustomNiche(true)}
+            className={`min-h-[52px] rounded-2xl p-2.5 flex items-center gap-2 border text-left ${
+              isCustomNiche || customNiche.trim()
+                ? 'bg-saffron-soft border-2 border-light-secondary text-light-secondary'
+                : 'bg-light-surface-container-lowest border-dashed border-light-outline text-light-on-surface'
+            }`}
+          >
+            <Icon name="add_circle" className="text-[20px]" fill={isCustomNiche || Boolean(customNiche.trim())} />
+            <span className="font-label text-[13px] font-semibold truncate">
+              {t(languageCode, 'addCustomNiche')}
+            </span>
+          </button>
         </div>
+        <input
+          type="text"
+          value={customNiche}
+          onChange={(e) => {
+            setCustomNiche(e.target.value);
+            if (e.target.value.trim()) setIsCustomNiche(true);
+          }}
+          placeholder={t(languageCode, 'customNichePlaceholder')}
+          className="w-full min-h-[46px] rounded-2xl bg-light-surface-container-lowest border border-light-outline-variant px-3.5 text-[14px] focus:border-light-primary focus:outline-none"
+        />
       </section>
 
       <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-3xl p-4 flex flex-col gap-2.5">
           <h2 className="font-title text-[16px] font-semibold text-light-on-surface">
-            2. Specify Equipment
+            {t(languageCode, 'specifyEquipment')}
           </h2>
           <input
             type="text"
             required
             value={equipmentType}
             onChange={(e) => setEquipmentType(e.target.value)}
-            placeholder="Equipment type (e.g. Split AC, Lockstitch Machine)"
+            placeholder={t(languageCode, 'equipPlaceholder')}
             className="w-full min-h-[44px] rounded-xl bg-light-surface-container-low border border-light-outline-variant px-3 text-[14px]"
           />
           <div className="grid grid-cols-2 gap-2">
@@ -168,14 +202,14 @@ export function CreateLessonView({
               type="text"
               value={brand}
               onChange={(e) => setBrand(e.target.value)}
-              placeholder="Brand (e.g. Godrej)"
+              placeholder={t(languageCode, 'brandPlaceholder')}
               className="w-full min-h-[44px] rounded-xl bg-light-surface-container-low border border-light-outline-variant px-3 text-[14px]"
             />
             <input
               type="text"
               value={manufacturingYear}
               onChange={(e) => setManufacturingYear(e.target.value)}
-              placeholder="Year (e.g. 2011)"
+              placeholder={t(languageCode, 'yearPlaceholder')}
               className="w-full min-h-[44px] rounded-xl bg-light-surface-container-low border border-light-outline-variant px-3 text-[14px]"
             />
           </div>
@@ -183,7 +217,7 @@ export function CreateLessonView({
             type="text"
             value={model}
             onChange={(e) => setModel(e.target.value)}
-            placeholder="Model (optional, e.g. 1.5T R22)"
+            placeholder={t(languageCode, 'modelPlaceholder')}
             className="w-full min-h-[44px] rounded-xl bg-light-surface-container-low border border-light-outline-variant px-3 text-[14px]"
           />
         </section>
@@ -191,7 +225,7 @@ export function CreateLessonView({
         <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-3xl p-4 flex flex-col gap-2.5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-title text-[16px] font-semibold text-light-on-surface">
-              3. What do you want to learn?
+              {t(languageCode, 'whatToLearn')}
             </h2>
             <button
               type="button"
@@ -204,7 +238,7 @@ export function CreateLessonView({
             >
               <Icon name={recording ? 'stop' : 'mic'} className="text-[18px]" fill />
               <span className="font-label text-[12px] font-semibold">
-                {recording ? 'Stop' : 'Speak'}
+                {recording ? t(languageCode, 'stop') : t(languageCode, 'speak')}
               </span>
             </button>
           </div>
@@ -213,7 +247,7 @@ export function CreateLessonView({
             required
             value={problem}
             onChange={(e) => setProblem(e.target.value)}
-            placeholder="Describe the problem or topic..."
+            placeholder={t(languageCode, 'problemPlaceholder')}
             className="w-full rounded-xl bg-light-surface-container-low border border-light-outline-variant p-3 text-[14px]"
           />
           <button
@@ -222,7 +256,7 @@ export function CreateLessonView({
             className="self-start inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-[12px] text-light-primary"
           >
             <Icon name="bolt" className="text-[14px]" />
-            Try example: 15-year-old Godrej AC refrigerant
+            {t(languageCode, 'tryExample')}
           </button>
         </section>
 
@@ -234,7 +268,9 @@ export function CreateLessonView({
           >
             <Icon name={generating ? 'hourglass_top' : 'auto_awesome'} className="text-[22px]" fill />
             <span className="font-label text-[15px] font-bold">
-              {generating ? 'Researching & Generating Voice Lesson...' : 'Generate Voice Lesson'}
+              {generating
+                ? t(languageCode, 'generatingLessonBtn')
+                : t(languageCode, 'generateLessonBtn')}
             </span>
           </button>
         </div>

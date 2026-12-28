@@ -13,6 +13,7 @@ export class EnvService {
   readonly conversationModel = process.env.SARVAM_CONVERSATION_MODEL ?? 'sarvam-105b-conversations';
   readonly embeddingModel = process.env.SARVAM_EMBEDDING_MODEL ?? 'embeddinggemma-2';
   readonly decisionModel = process.env.SARVAM_DECISION_MODEL ?? 'sarvam-prism';
+  readonly tinyfishApiKey = (process.env.TINYFISH_API_KEY ?? '').trim();
   readonly audioCacheDir = process.env.AUDIO_CACHE_DIR ?? join(__dirname, '..', '..', 'data', 'audio-cache');
   readonly supabaseUrl = (process.env.SUPABASE_URL ?? '').trim();
   readonly supabaseServiceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY ?? '').trim();
@@ -24,5 +25,9 @@ export class EnvService {
 
   get supabaseConfigured(): boolean {
     return this.supabaseUrl.length > 0 && this.supabaseServiceRoleKey.length > 0;
+  }
+
+  get tinyfishConfigured(): boolean {
+    return this.tinyfishApiKey.length > 0;
   }
 }

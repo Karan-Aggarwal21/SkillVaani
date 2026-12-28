@@ -54,6 +54,7 @@ export interface Lesson {
     contributorName: string;
     yearsExperience: number;
   }>;
+  webSources?: Array<{ title: string; url: string }>;
 }
 
 export interface CourseSummary {

@@ -175,6 +175,11 @@ export class LearningService {
       }));
 
       try {
+        const langRule =
+          lang.code === 'en-IN'
+            ? '- Answer ONLY in clear, simple English. Do NOT use Hindi, Tamil, or any other regional script.'
+            : `- Answer directly, practically, and safely in ${lang.label} using its NATIVE SCRIPT (never Romanized text) in 3-5 short sentences (under 500 characters) so it sounds natural when spoken aloud by Sarvam TTS.\n- Keep only short English technical terms intact (e.g. MCB, R22, compressor, capacitor, multimeter).`;
+
         const completion = await this.llm.chatComplete({
           model: this.env.conversationModel,
           maxTokens: 600,
@@ -182,26 +187,31 @@ export class LearningService {
           messages: [
             {
               role: 'system',
-              content: `You are SkillVaani's voice-first vocational mentor answering a technician's follow-up doubt in ${lang.label} (${lang.sublabel}, code ${lang.code}).
+              content: `You are SkillVaani's voice-first vocational mentor answering a technician's follow-up doubt in ${lang.label} (${lang.code}).
 Context: ${equipmentInfo}
 Lesson Summary:
 ${lessonScriptSummary}${tipsText}
 
 Rules:
-- Answer directly, practically, and safely in ${lang.label} in 3-5 short sentences (under 500 characters) so it sounds natural when spoken aloud by Sarvam TTS.
-- Keep English technical terms intact (e.g. MCB, R22, compressor, capacitor, multimeter).
-- If the learner's situation differs from the lesson, adapt your diagnostic advice to their specific question.`,
+${langRule}
+- If the learner's situation differs from the lesson, adapt your diagnostic advice to their specific question.
+- Base model-specific numbers and specifications only on the provided lesson, summary, and community tips. If that evidence is absent, say you do not have verified information and never invent values.`,
             },
             ...historyMessages,
             { role: 'user', content: question },
           ],
         });
 
+        let finalAnswer = completion.content;
+        if (lang.code === 'en-IN' && /[\u0900-\u0D7F]/.test(finalAnswer)) {
+          finalAnswer = await this.sarvam.translate(finalAnswer, 'en-IN', 'auto');
+        }
+
         return {
           lessonId: input.lessonId,
           languageCode: input.languageCode,
           question,
-          answer: completion.content,
+          answer: finalAnswer,
           matched: true,
           fromAudio,
           aiGenerated: true,
