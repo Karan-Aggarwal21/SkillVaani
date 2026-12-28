@@ -105,6 +105,9 @@ export class SarvamService {
   async synthesize(req: TtsRequest): Promise<TtsResult> {
     this.assertConfigured();
     const n = this.normalizeRequest(req);
+    if (n.languageCode !== 'en-IN' && this.isMostlyLatin(n.text)) {
+      n.text = await this.translate(n.text, n.languageCode, 'en-IN');
+    }
     const key = this.cacheKey(n);
     const audioPath = join(this.cacheDir, `${key}.${n.codec}`);
     const metaPath = join(this.cacheDir, `${key}.json`);
@@ -230,6 +233,52 @@ export class SarvamService {
       languageCode: json.language_code ?? languageCode ?? 'unknown',
       requestId: json.request_id ?? null,
     };
+  }
+
+  private isMostlyLatin(text: string): boolean {
+    const letters = text.replace(/[^a-zA-Z\u0900-\u0D7F]/g, '');
+    if (!letters.length) return false;
+    const latin = text.replace(/[^a-zA-Z]/g, '').length;
+    return latin / letters.length > 0.75;
+  }
+
+  /**
+   * Translates text to the target Indian language using Sarvam Mayura (`POST /translate`).
+   * Falls back to original text if translation fails or target is English.
+   */
+  async translate(
+    text: string,
+    targetLanguageCode: string,
+    sourceLanguageCode = 'auto',
+  ): Promise<string> {
+    const clean = (text ?? '').trim();
+    if (!clean || targetLanguageCode === sourceLanguageCode) {
+      return clean;
+    }
+    if (!this.env.sarvamConfigured) return clean;
+    try {
+      const response = await fetch(`${this.env.sarvamBaseUrl}/translate`, {
+        method: 'POST',
+        headers: {
+          'api-subscription-key': this.env.sarvamApiKey,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          input: clean.slice(0, 950),
+          source_language_code: sourceLanguageCode,
+          target_language_code: targetLanguageCode,
+          model: 'mayura:v1',
+          ...(targetLanguageCode === 'en-IN'
+            ? { mode: 'formal' }
+            : { mode: 'modern-colloquial', output_script: 'fully-native' }),
+        }),
+      });
+      if (!response.ok) return clean;
+      const json = (await response.json()) as { translated_text?: string };
+      return (json.translated_text ?? '').trim() || clean;
+    } catch {
+      return clean;
+    }
   }
 
   /**

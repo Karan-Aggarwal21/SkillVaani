@@ -1,25 +1,24 @@
 'use client';
 
+import { t, type UiKey } from '@/lib/i18n';
 import type { ScreenId } from '@/types/skillvaani';
 import { BottomNav } from './BottomNav';
 import { Icon } from './Icon';
 
 const SIDEBAR_ITEMS: Array<{
   key: ScreenId;
-  label: string;
-  sublabel?: string;
+  labelKey: UiKey;
   icon: string;
 }> = [
-  { key: 'dashboard', label: 'Home & Courses', icon: 'home' },
-  { key: 'create', label: '1. Create AI Lesson', sublabel: 'Trade · Equipment · Problem', icon: 'auto_awesome' },
-  { key: 'lesson', label: '2. Listen to Lesson', sublabel: 'Sarvam Bulbul Audio', icon: 'headphones' },
-  { key: 'ask', label: '3. Ask Doubt', sublabel: 'Voice or Text Follow-up', icon: 'mic' },
-  { key: 'quiz', label: '4. Quick Quiz', sublabel: 'Test Your Understanding', icon: 'quiz' },
-  { key: 'community', label: 'Expert Knowledge', sublabel: 'Field Tips & Rewards', icon: 'groups' },
+  { key: 'dashboard', labelKey: 'navHome', icon: 'home' },
+  { key: 'create', labelKey: 'navCreate', icon: 'auto_awesome' },
+  { key: 'lesson', labelKey: 'navListen', icon: 'headphones' },
+  { key: 'ask', labelKey: 'navAsk', icon: 'mic' },
 ];
 
 export function AppShell({
   active,
+  languageCode,
   languageLabel,
   hasAudio,
   playing,
@@ -30,6 +29,7 @@ export function AppShell({
   children,
 }: {
   active: ScreenId;
+  languageCode: string;
   languageLabel: string;
   hasAudio: boolean;
   playing: boolean;
@@ -41,30 +41,22 @@ export function AppShell({
 }) {
   return (
     <div className="min-h-screen bg-light-surface">
-      {/* Desktop Top/Side Shell + Mobile Full-Width Shell */}
       <div className="max-w-6xl mx-auto md:px-6 md:py-6 md:flex md:gap-6">
-        {/* Desktop Sidebar */}
         <aside className="hidden md:flex md:w-72 md:shrink-0 md:flex-col md:gap-4 md:sticky md:top-6 md:self-start">
           <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-3xl p-4 flex flex-col gap-4 shadow-sm">
-            <button
-              type="button"
-              onClick={() => onNavigate('home')}
-              className="flex items-center justify-between gap-2 text-left hover:opacity-85"
-            >
-              <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-xl bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
-                  <Icon name="record_voice_over" className="text-[20px]" fill />
-                </div>
-                <div>
-                  <span className="font-title text-[18px] font-bold text-light-primary block leading-none">
-                    SkillVaani
-                  </span>
-                  <span className="font-label text-[11px] text-light-on-surface-variant">
-                    Overview &amp; Demo
-                  </span>
-                </div>
+            <div className="flex items-center gap-2.5">
+              <div className="w-10 h-10 rounded-xl bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+                <Icon name="record_voice_over" className="text-[20px]" fill />
               </div>
-            </button>
+              <div>
+                <span className="font-title text-[18px] font-bold text-light-primary block leading-none">
+                  SkillVaani
+                </span>
+                <span className="font-label text-[11px] text-light-on-surface-variant">
+                  {t(languageCode, 'tagline')}
+                </span>
+              </div>
+            </div>
 
             <button
               type="button"
@@ -73,10 +65,10 @@ export function AppShell({
             >
               <span className="inline-flex items-center gap-2 font-label text-[13px] font-semibold">
                 <Icon name="translate" className="text-[16px] text-light-primary" />
-                Language: {languageLabel}
+                {t(languageCode, 'languageLabel')}: {languageLabel}
               </span>
               <span className="font-label text-[11px] text-light-primary font-semibold">
-                Change
+                {t(languageCode, 'change')}
               </span>
             </button>
 
@@ -95,16 +87,9 @@ export function AppShell({
                     }`}
                   >
                     <Icon name={item.icon} className="text-[20px] shrink-0" fill={isActive} />
-                    <div className="min-w-0">
-                      <span className="font-label text-[13px] font-bold block truncate">
-                        {item.label}
-                      </span>
-                      {item.sublabel && (
-                        <span className="font-body text-[11px] text-light-on-surface-variant block truncate">
-                          {item.sublabel}
-                        </span>
-                      )}
-                    </div>
+                    <span className="font-label text-[13px] font-bold block truncate">
+                      {t(languageCode, item.labelKey)}
+                    </span>
                   </button>
                 );
               })}
@@ -113,19 +98,14 @@ export function AppShell({
 
           <div className="ivory-blockprint border border-light-outline-variant rounded-3xl p-4 text-left">
             <span className="font-label text-[11px] font-bold uppercase tracking-wide text-light-secondary block">
-              Simple 3-Step Flow
+              {t(languageCode, 'simpleFlowTitle')}
             </span>
-            <p className="font-body text-[12px] text-light-on-surface-variant mt-1 leading-relaxed">
-              1. Pick your trade &amp; machine
-              <br />
-              2. Listen to your voice lesson
-              <br />
-              3. Ask follow-up doubts by voice
+            <p className="font-body text-[12px] text-light-on-surface-variant mt-1 leading-relaxed whitespace-pre-line">
+              {t(languageCode, 'simpleFlowBody')}
             </p>
           </div>
         </aside>
 
-        {/* Main Content Area */}
         <div className="flex-1 min-w-0 pb-28 md:pb-24">
           <div className="md:bg-light-surface-container-lowest md:border md:border-light-outline-variant md:rounded-3xl md:p-6 md:shadow-sm">
             {children}
@@ -133,7 +113,6 @@ export function AppShell({
         </div>
       </div>
 
-      {/* Global Floating Audio Play/Pause Bar */}
       {hasAudio && (
         <div
           role="region"
@@ -143,7 +122,7 @@ export function AppShell({
           <div className="flex items-center gap-2 min-w-0">
             <Icon name="graphic_eq" className="text-[20px] text-light-secondary-container shrink-0" />
             <span className="font-label text-[12px] font-semibold truncate">
-              {playing ? `Playing: ${audioLabel}` : `Paused: ${audioLabel}`}
+              {playing ? `${t(languageCode, 'playing')}: ${audioLabel}` : `${t(languageCode, 'paused')}: ${audioLabel}`}
             </span>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
@@ -167,9 +146,8 @@ export function AppShell({
         </div>
       )}
 
-      {/* Mobile Bottom Nav Only */}
       <div className="md:hidden">
-        <BottomNav active={active} onNavigate={onNavigate} />
+        <BottomNav active={active} languageCode={languageCode} onNavigate={onNavigate} />
       </div>
     </div>
   );

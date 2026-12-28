@@ -7,7 +7,7 @@ SkillVaani converts technical vocational courses into simplified, interactive re
 - [[Architecture]] — system structure, data flow, modules, storage
 - [[API]] — REST endpoints and the shared response envelope
 - [[Setup]] — install, configure `SARVAM_API_KEY`, run, test
-- [[Sarvam-Integration]] — TTS/STT models, languages, speakers, caching, Document AI scope
+- [[Sarvam-Integration]] — TTS/STT models, languages, speakers, caching, Document AI scope, TinyFish web grounding
 - [[Design]] — Stitch design system tokens and the five screens
 - [[Status]] — what is built in v1 and what comes next
 

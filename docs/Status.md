@@ -17,7 +17,8 @@
 - Document AI ingestion from PDFs/scans (optional supporting feature).
 - Full localized lesson scripts for the other 9 Indic languages; they currently fall back to `en-IN` text spoken with their own TTS language/speaker.
 - Real learner authentication; `demo-learner` is a single local profile.
-- LLM-based free-form doubt answering; v1 uses curated keyword matching over lesson doubts and key terms.
+- TinyFish free web grounding active only when `TINYFISH_API_KEY` is set in `.env`.
+- Free-form doubt answering without web evidence; v1 uses curated keyword matching over lesson doubts and key terms, plus optional Sarvam-conversation fallback.
 - Native mobile app shell (API boundary is ready for it).
 
 ## Verification

@@ -1,7 +1,9 @@
 'use client';
 
-import { localize } from '@/lib/api';
+import { localize, skillVaaniApi } from '@/lib/api';
+import { t } from '@/lib/i18n';
 import type { Lesson, ScreenId } from '@/types/skillvaani';
+import { useEffect, useState } from 'react';
 import { Icon } from './Icon';
 
 export function LessonPlayerView({
@@ -34,7 +36,75 @@ export function LessonPlayerView({
   onNavigate: (screen: ScreenId) => void;
 }) {
   const part = lesson.parts[partIndex] ?? lesson.parts[0];
-  const script = localize(part?.script, languageCode);
+  const generatedInDifferentLang = Boolean(
+    lesson.isGenerated && lesson.languageCode && lesson.languageCode !== languageCode,
+  );
+  const rawScript = generatedInDifferentLang
+    ? part?.script?.[lesson.languageCode!] ?? localize(part?.script, languageCode)
+    : localize(part?.script, languageCode);
+  const rawLabel = generatedInDifferentLang
+    ? part?.label?.[lesson.languageCode!] ?? localize(part?.label, languageCode)
+    : localize(part?.label, languageCode);
+
+  const [displayScript, setDisplayScript] = useState(rawScript);
+  const [displayLabel, setDisplayLabel] = useState(rawLabel);
+  const [translatedMeanings, setTranslatedMeanings] = useState<Record<string, string>>({});
+  const [translating, setTranslating] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const hasExactScript = !generatedInDifferentLang && Boolean(part?.script?.[languageCode]);
+    const hasExactLabel = !generatedInDifferentLang && Boolean(part?.label?.[languageCode]);
+
+    setDisplayScript(rawScript);
+    setDisplayLabel(rawLabel);
+
+    if (hasExactScript && hasExactLabel) {
+      setTranslating(false);
+    } else {
+      setTranslating(true);
+      Promise.all([
+        hasExactScript ? Promise.resolve(rawScript) : skillVaaniApi.translate(rawScript, languageCode),
+        hasExactLabel ? Promise.resolve(rawLabel) : skillVaaniApi.translate(rawLabel, languageCode),
+      ])
+        .then(([trScript, trLabel]) => {
+          if (!active) return;
+          setDisplayScript(trScript);
+          setDisplayLabel(trLabel);
+        })
+        .catch(() => {
+          // Keep fallback text if translation fails
+        })
+        .finally(() => {
+          if (active) setTranslating(false);
+        });
+    }
+
+    // Translate key term meanings if missing for the selected language
+    const missingTerms = lesson.keyTerms.filter(
+      (kt) => generatedInDifferentLang || !kt.meaning?.[languageCode],
+    );
+    if (missingTerms.length > 0) {
+      Promise.all(
+        missingTerms.map(async (kt) => {
+          const base = generatedInDifferentLang
+            ? kt.meaning?.[lesson.languageCode!] ?? localize(kt.meaning, languageCode)
+            : localize(kt.meaning, languageCode);
+          const translated = await skillVaaniApi.translate(base, languageCode).catch(() => base);
+          return [kt.term, translated] as const;
+        }),
+      ).then((pairs) => {
+        if (!active) return;
+        setTranslatedMeanings(Object.fromEntries(pairs));
+      });
+    } else {
+      setTranslatedMeanings({});
+    }
+
+    return () => {
+      active = false;
+    };
+  }, [lesson, part, partIndex, languageCode, rawScript, rawLabel, generatedInDifferentLang]);
 
   return (
     <div className="flex flex-col gap-5 px-4 pt-4 md:px-0 md:pt-0">
@@ -46,11 +116,14 @@ export function LessonPlayerView({
           className="inline-flex items-center gap-1.5 h-10 px-3 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container"
         >
           <Icon name="arrow_back" className="text-[18px]" />
-          <span className="font-label text-[13px] font-semibold">Back</span>
+          <span className="font-label text-[13px] font-semibold">{t(languageCode, 'back')}</span>
         </button>
         <div className="text-center flex-1 min-w-0">
           <span className="font-label text-[12px] text-light-primary block">
-            Step 2 of 4 · {lesson.isGenerated ? 'Custom AI Lesson' : `Lesson ${lesson.number}`}
+            {t(languageCode, 'step2Header')} ·{' '}
+            {lesson.isGenerated
+              ? t(languageCode, 'customAiLesson')
+              : `${t(languageCode, 'lessonWord')} ${lesson.number}`}
           </span>
           <h1 className="font-title text-[17px] font-bold text-light-on-surface truncate">
             {lesson.title}
@@ -70,12 +143,10 @@ export function LessonPlayerView({
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-        {/* Audio Player Card */}
         <section className="md:col-span-7 bg-light-primary-container text-light-on-primary-container rounded-3xl p-5 flex flex-col justify-between gap-4 shadow-sm">
           <div className="flex items-center justify-between gap-2">
             <span className="font-label text-[12px] text-saffron-soft">
-              Part {partIndex + 1} of {lesson.parts.length} ·{' '}
-              {localize(part?.label, languageCode)}
+              {t(languageCode, 'partOf')} {partIndex + 1} / {lesson.parts.length} · {displayLabel}
             </span>
             <span className="font-mono text-[12px] text-light-on-primary">
               {lesson.durationLabel}
@@ -83,7 +154,7 @@ export function LessonPlayerView({
           </div>
 
           <p className="font-body text-[15px] leading-relaxed text-light-on-primary/95">
-            {script}
+            {translating ? `${displayScript} ...` : displayScript}
           </p>
 
           <div className="flex items-center justify-center gap-4 pt-2">
@@ -102,7 +173,7 @@ export function LessonPlayerView({
               className="px-6 h-14 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center gap-2 shadow-md active:scale-95 transition-transform font-label text-[15px] font-bold"
             >
               <Icon name={playing ? 'pause' : 'play_arrow'} className="text-[26px]" fill />
-              <span>{playing ? 'Pause' : 'Listen'}</span>
+              <span>{playing ? t(languageCode, 'pause') : t(languageCode, 'listen')}</span>
             </button>
             <button
               type="button"
@@ -150,14 +221,16 @@ export function LessonPlayerView({
           </div>
         </section>
 
-        {/* Key Technical Terms */}
         <section className="md:col-span-5 flex flex-col gap-2.5">
           <h2 className="font-title text-[16px] font-semibold text-light-on-surface">
-            Key Technical Terms
+            {t(languageCode, 'keyTerms')}
           </h2>
           <div className="flex flex-col gap-2">
             {lesson.keyTerms.map((kt) => {
-              const meaning = localize(kt.meaning, languageCode);
+              const meaning =
+                (!generatedInDifferentLang && kt.meaning?.[languageCode]) ||
+                translatedMeanings[kt.term] ||
+                localize(kt.meaning, languageCode);
               return (
                 <div
                   key={kt.term}
@@ -192,28 +265,20 @@ export function LessonPlayerView({
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-soft text-light-primary font-label text-[12px]"
             >
               <Icon name="verified_user" className="text-[14px]" fill />
-              Field insight: {s.contributorName} ({s.yearsExperience} yrs)
+              {t(languageCode, 'fieldInsight')}: {s.contributorName} ({s.yearsExperience} yrs)
             </span>
           ))}
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <button
           type="button"
           onClick={() => onNavigate('ask')}
           className="min-h-[50px] rounded-2xl bg-saffron-soft text-light-on-secondary-container border border-light-outline-variant font-label text-[14px] font-semibold inline-flex items-center justify-center gap-1.5"
         >
           <Icon name="mic" className="text-[18px]" fill />
-          3. Ask Doubt
-        </button>
-        <button
-          type="button"
-          onClick={() => onNavigate('quiz')}
-          className="min-h-[50px] rounded-2xl bg-primary-soft text-light-primary border border-light-outline-variant font-label text-[14px] font-semibold inline-flex items-center justify-center gap-1.5"
-        >
-          <Icon name="quiz" className="text-[18px]" fill />
-          4. Quick Quiz
+          {t(languageCode, 'askDoubtBtn')}
         </button>
         <button
           type="button"
@@ -221,7 +286,7 @@ export function LessonPlayerView({
           className="min-h-[50px] rounded-2xl bg-light-primary text-light-on-primary font-label text-[14px] font-bold inline-flex items-center justify-center gap-1.5 hover:bg-light-primary-container"
         >
           <Icon name="check_circle" className="text-[18px]" fill />
-          Mark Understood
+          {t(languageCode, 'markUnderstood')}
         </button>
       </div>
     </div>

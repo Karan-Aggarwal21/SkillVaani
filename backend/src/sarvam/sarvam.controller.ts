@@ -76,4 +76,19 @@ export class SarvamController {
       targetLanguageCode,
     });
   }
+
+  @Post('translate')
+  @HttpCode(HttpStatus.OK)
+  async translate(
+    @Body('text') text: string,
+    @Body('targetLanguageCode') targetLanguageCode: string,
+    @Body('sourceLanguageCode') sourceLanguageCode = 'auto',
+  ) {
+    const translatedText = await this.sarvam.translate(
+      text,
+      targetLanguageCode,
+      sourceLanguageCode,
+    );
+    return { translatedText, targetLanguageCode };
+  }
 }

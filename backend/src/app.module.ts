@@ -11,6 +11,7 @@ import { SupabaseService } from './database/supabase.service';
 import { LearningController } from './learning/learning.controller';
 import { LearningService } from './learning/learning.service';
 import { LessonGeneratorService } from './learning/lesson-generator.service';
+import { WebSearchService } from './learning/web-search.service';
 import { ProgressController } from './progress/progress.controller';
 import { ProgressService } from './progress/progress.service';
 import { SarvamController } from './sarvam/sarvam.controller';
@@ -33,6 +34,7 @@ import { SarvamService } from './sarvam/sarvam.service';
     SarvamService,
     SarvamLlmService,
     CommunityService,
+    WebSearchService,
     LessonGeneratorService,
     LearningService,
     ProgressService,

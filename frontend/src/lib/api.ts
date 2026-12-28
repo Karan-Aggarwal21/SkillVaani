@@ -11,6 +11,7 @@ import type {
 } from '@/types/skillvaani';
 
 const ttsCache = new Map<string, string>();
+const translateCache = new Map<string, string>();
 
 export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(`/api${path}`, options);
@@ -143,4 +144,19 @@ export const skillVaaniApi = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status }),
     }),
+  translate: async (text: string, targetLanguageCode: string): Promise<string> => {
+    const clean = (text ?? '').trim();
+    if (!clean) return '';
+    const key = `${targetLanguageCode}|${clean}`;
+    const hit = translateCache.get(key);
+    if (hit) return hit;
+    const data = await apiFetch<{ translatedText: string }>('/translate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: clean, targetLanguageCode, sourceLanguageCode: 'auto' }),
+    });
+    const out = data.translatedText || clean;
+    translateCache.set(key, out);
+    return out;
+  },
 };

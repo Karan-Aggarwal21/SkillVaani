@@ -1,8 +1,9 @@
 'use client';
 
 import { localize, skillVaaniApi } from '@/lib/api';
+import { t } from '@/lib/i18n';
 import type { AskHistoryTurn, AskResult, Lesson } from '@/types/skillvaani';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from './Icon';
 
 export function AskDoubtView({
@@ -27,9 +28,14 @@ export function AskDoubtView({
   const [loading, setLoading] = useState(false);
   const recorderRef = useRef<MediaRecorder | null>(null);
 
+  useEffect(() => {
+    setHistory([]);
+    setAskResult(null);
+  }, [lesson.id, languageCode]);
+
   const suggestions = askResult?.suggestions ?? [
     ...lesson.quiz.slice(0, 2).map((q) => localize(q.question, languageCode)),
-    ...lesson.keyTerms.slice(0, 1).map((t) => `What is ${t.term}?`),
+    ...lesson.keyTerms.slice(0, 1).map((tItem) => `What is ${tItem.term}?`),
   ];
 
   async function submitText(q: string) {
@@ -49,7 +55,7 @@ export function AskDoubtView({
         { role: 'assistant', content: res.answer },
       ]);
       setQuestionDraft('');
-      onSpeak(res.answer, 'Doubt Answer');
+      onSpeak(res.answer, t(languageCode, 'simpleAnswer'));
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Failed to answer doubt');
     } finally {
@@ -76,7 +82,7 @@ export function AskDoubtView({
         if (e.data.size) chunks.push(e.data);
       };
       recorder.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop());
+        stream.getTracks().forEach((tr) => tr.stop());
         setListening(false);
         const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
         if (!blob.size) return;
@@ -94,7 +100,7 @@ export function AskDoubtView({
             { role: 'user', content: res.question },
             { role: 'assistant', content: res.answer },
           ]);
-          onSpeak(res.answer, 'Doubt Answer');
+          onSpeak(res.answer, t(languageCode, 'simpleAnswer'));
         } catch (err) {
           onError(err instanceof Error ? err.message : 'Voice doubt failed');
         } finally {
@@ -113,11 +119,14 @@ export function AskDoubtView({
       <header className="pb-3 flex items-center justify-between gap-2 border-b border-light-outline-variant">
         <div className="min-w-0">
           <span className="font-label text-[12px] text-light-primary block truncate">
-            Step 3 of 4 · {lesson.isGenerated ? 'Custom AI Lesson' : `Lesson ${lesson.number}`}:{' '}
-            {lesson.title}
+            {t(languageCode, 'step3Header')} ·{' '}
+            {lesson.isGenerated
+              ? t(languageCode, 'customAiLesson')
+              : `${t(languageCode, 'lessonWord')} ${lesson.number}`}
+            : {lesson.title}
           </span>
           <h1 className="font-headline text-[24px] font-semibold text-light-on-surface">
-            Ask Your Doubt by Voice
+            {t(languageCode, 'askDoubtTitle')}
           </h1>
         </div>
       </header>
@@ -142,10 +151,10 @@ export function AskDoubtView({
             <Icon name={listening ? 'graphic_eq' : 'record_voice_over'} className="text-[16px]" fill />
             <span className="font-label text-[13px] font-semibold">
               {listening
-                ? 'Listening... Speak now'
+                ? t(languageCode, 'listeningNow')
                 : loading
-                ? 'Thinking...'
-                : 'Tap mic and ask by voice'}
+                ? t(languageCode, 'thinking')
+                : t(languageCode, 'tapMicAsk')}
             </span>
           </span>
           {askResult && (
@@ -162,7 +171,7 @@ export function AskDoubtView({
               type="text"
               value={questionDraft}
               onChange={(e) => setQuestionDraft(e.target.value)}
-              placeholder="Or type your follow-up doubt..."
+              placeholder={t(languageCode, 'typeDoubtPlaceholder')}
               className="flex-1 min-h-[44px] rounded-full bg-light-surface-container-low border border-light-outline-variant px-4 text-[14px]"
             />
             <button
@@ -179,7 +188,7 @@ export function AskDoubtView({
         <div className="md:col-span-6 flex flex-col gap-4">
           <section className="flex flex-col gap-2">
             <h2 className="font-label text-[13px] font-semibold text-light-on-surface-variant">
-              Or tap a quick question:
+              {t(languageCode, 'quickQuestions')}
             </h2>
             <div className="flex flex-wrap gap-2">
               {suggestions.map((q) => (
@@ -201,19 +210,23 @@ export function AskDoubtView({
               <header className="flex items-center justify-between gap-2">
                 <span className="font-label text-[13px] font-semibold text-light-primary">
                   {askResult.aiGenerated
-                    ? 'AI Mentor (Context-Aware)'
+                    ? t(languageCode, 'aiMentor')
                     : askResult.matched
-                    ? 'Simple Answer'
-                    : 'From Lesson'}
+                    ? t(languageCode, 'simpleAnswer')
+                    : t(languageCode, 'fromLesson')}
                 </span>
                 <button
                   type="button"
-                  onClick={() => (playing ? onTogglePlay() : onSpeak(askResult.answer, 'Doubt Answer'))}
+                  onClick={() =>
+                    playing
+                      ? onTogglePlay()
+                      : onSpeak(askResult.answer, t(languageCode, 'simpleAnswer'))
+                  }
                   className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full bg-light-primary text-light-on-primary"
                 >
                   <Icon name={playing ? 'pause' : 'volume_up'} className="text-[18px]" fill />
                   <span className="font-label text-[13px] font-semibold">
-                    {playing ? 'Pause' : 'Listen Answer'}
+                    {playing ? t(languageCode, 'pause') : t(languageCode, 'listenAnswer')}
                   </span>
                 </button>
               </header>
@@ -228,7 +241,7 @@ export function AskDoubtView({
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-saffron-soft text-light-on-secondary-container font-label text-[12px]"
                     >
                       <Icon name="verified_user" className="text-[14px]" fill />
-                      Tip by {s.contributorName} ({s.yearsExperience} yrs)
+                      {s.contributorName} ({s.yearsExperience} yrs)
                     </span>
                   ))}
                 </div>
