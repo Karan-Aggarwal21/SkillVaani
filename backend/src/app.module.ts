@@ -15,6 +15,7 @@ import { WebSearchService } from './learning/web-search.service';
 import { ProgressController } from './progress/progress.controller';
 import { ProgressService } from './progress/progress.service';
 import { SarvamController } from './sarvam/sarvam.controller';
+import { SarvamDocAiService } from './sarvam/sarvam-doc-ai.service';
 import { SarvamLlmService } from './sarvam/sarvam-llm.service';
 import { SarvamService } from './sarvam/sarvam.service';
 
@@ -33,6 +34,7 @@ import { SarvamService } from './sarvam/sarvam.service';
     CoursesService,
     SarvamService,
     SarvamLlmService,
+    SarvamDocAiService,
     CommunityService,
     WebSearchService,
     LessonGeneratorService,

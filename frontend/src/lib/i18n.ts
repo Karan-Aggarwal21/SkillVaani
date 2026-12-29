@@ -61,7 +61,13 @@ export type UiKey =
   | 'fromLesson'
   | 'listenAnswer'
   | 'playing'
-  | 'paused';
+  | 'paused'
+  | 'typeProblemTab'
+  | 'scanManualTab'
+  | 'uploadManualTitle'
+  | 'uploadManualHint'
+  | 'scanAndGenerateBtn'
+  | 'scanningManualBtn';
 
 const EN: Record<UiKey, string> = {
   tagline: 'Learn a Skill, Not a Language',
@@ -130,6 +136,12 @@ const EN: Record<UiKey, string> = {
   listenAnswer: 'Listen Answer',
   playing: 'Playing',
   paused: 'Paused',
+  typeProblemTab: 'Type / Speak Problem',
+  scanManualTab: 'Scan Manual / Photo',
+  uploadManualTitle: 'Upload Manual PDF or Photo (Sarvam Document AI)',
+  uploadManualHint: 'PDF, PNG, JPEG, TIFF, or DOCX — printed or handwritten',
+  scanAndGenerateBtn: 'Scan & Create Voice Lesson',
+  scanningManualBtn: 'Reading Document & Generating Voice Lesson...',
 };
 
 const HI: Record<UiKey, string> = {
@@ -198,6 +210,12 @@ const HI: Record<UiKey, string> = {
   listenAnswer: 'उत्तर सुनें',
   playing: 'चल रहा है',
   paused: 'रुका हुआ',
+  typeProblemTab: 'बोलें या लिखें',
+  scanManualTab: 'मैनुअल / फोटो स्कैन करें',
+  uploadManualTitle: 'मैनुअल PDF या फोटो अपलोड करें (Sarvam Document AI)',
+  uploadManualHint: 'PDF, PNG, JPEG, TIFF, या DOCX — प्रिंटेड या हाथ से लिखा',
+  scanAndGenerateBtn: 'स्कैन करें और वॉइस पाठ बनाएं',
+  scanningManualBtn: 'दस्तावेज़ पढ़कर वॉइस पाठ बन रहा है...',
 };
 
 const MR: Record<UiKey, string> = {
@@ -266,6 +284,12 @@ const MR: Record<UiKey, string> = {
   listenAnswer: 'उत्तर ऐका',
   playing: 'सुरू आहे',
   paused: 'थांबलेले',
+  typeProblemTab: 'बोला किंवा लिहा',
+  scanManualTab: 'मॅन्युअल / फोटो स्कॅन करा',
+  uploadManualTitle: 'मॅन्युअल PDF किंवा फोटो अपलोड करा (Sarvam Document AI)',
+  uploadManualHint: 'PDF, PNG, JPEG, TIFF, किंवा DOCX — छापील किंवा हस्तलिखित',
+  scanAndGenerateBtn: 'स्कॅन करा आणि व्हॉइस धडा तयार करा',
+  scanningManualBtn: 'दस्तऐवज वाचून व्हॉइस धडा तयार होत आहे...',
 };
 
 const TA: Record<UiKey, string> = {
@@ -332,6 +356,12 @@ const TA: Record<UiKey, string> = {
   listenAnswer: 'பதிலைக் கேளுங்கள்',
   playing: 'இயங்குகிறது',
   paused: 'நிறுத்தப்பட்டது',
+  typeProblemTab: 'பேசு / எழுது',
+  scanManualTab: 'கையேடு / படம் ஸ்கேன்',
+  uploadManualTitle: 'கையேடு PDF அல்லது படம் பதிவேற்றவும் (Document AI)',
+  uploadManualHint: 'PDF, PNG, JPEG, TIFF, அல்லது DOCX — அச்சிடப்பட்ட அல்லது கையெழுத்து',
+  scanAndGenerateBtn: 'ஸ்கேன் செய்து குரல் பாடம் உருவாக்கவும்',
+  scanningManualBtn: 'ஆவணத்தைப் படித்து குரல் பாடம் உருவாகிறது...',
 };
 
 const BN: Record<UiKey, string> = {
@@ -398,6 +428,12 @@ const BN: Record<UiKey, string> = {
   listenAnswer: 'উত্তর শুনুন',
   playing: 'চলছে',
   paused: 'বিরতি',
+  typeProblemTab: 'বলুন বা লিখুন',
+  scanManualTab: 'ম্যানুয়াল / ছবি স্ক্যান',
+  uploadManualTitle: 'ম্যানুয়াল PDF বা ছবি আপলোড করুন (Document AI)',
+  uploadManualHint: 'PDF, PNG, JPEG, TIFF, বা DOCX — প্রিন্টেড বা হাতে লেখা',
+  scanAndGenerateBtn: 'স্ক্যান করে ভয়েস পাঠ তৈরি করুন',
+  scanningManualBtn: 'নথি পড়ে ভয়েস পাঠ তৈরি হচ্ছে...',
 };
 
 const TE: Record<UiKey, string> = {
@@ -464,6 +500,12 @@ const TE: Record<UiKey, string> = {
   listenAnswer: 'సమాధానం వినండి',
   playing: 'నడుస్తోంది',
   paused: 'ఆగింది',
+  typeProblemTab: 'మాట్లాడండి / వ్రాయండి',
+  scanManualTab: 'మాన్యువల్ / ఫోటో స్కాన్',
+  uploadManualTitle: 'మాన్యువల్ PDF లేదా ఫోటో అప్‌లోడ్ చేయండి (Document AI)',
+  uploadManualHint: 'PDF, PNG, JPEG, TIFF, లేదా DOCX — ప్రింటెడ్ లేదా చేతివ్రాత',
+  scanAndGenerateBtn: 'స్కాన్ చేసి వాయిస్ పాఠం రూపొందించండి',
+  scanningManualBtn: 'పత్రాన్ని చదివి వాయిస్ పాఠం తయారవుతోంది...',
 };
 
 const GU: Record<UiKey, string> = {
@@ -530,6 +572,12 @@ const GU: Record<UiKey, string> = {
   listenAnswer: 'જવાબ સાંભળો',
   playing: 'ચાલુ છે',
   paused: 'થોભેલું',
+  typeProblemTab: 'બોલો અથવા લખો',
+  scanManualTab: 'મેન્યુઅલ / ફોટો સ્કેન',
+  uploadManualTitle: 'મેન્યુઅલ PDF અથવા ફોટો અપલોડ કરો (Document AI)',
+  uploadManualHint: 'PDF, PNG, JPEG, TIFF, અથવા DOCX — પ્રિન્ટેડ અથવા હસ્તલિખિત',
+  scanAndGenerateBtn: 'સ્કેન કરીને વૉઇસ પાઠ બનાવો',
+  scanningManualBtn: 'દસ્તાવેજ વાંચીને વૉઇસ પાઠ બની રહ્યો છે...',
 };
 
 const KN: Record<UiKey, string> = {
@@ -596,6 +644,12 @@ const KN: Record<UiKey, string> = {
   listenAnswer: 'ಉತ್ತರ ಕೇಳಿ',
   playing: 'ನಡೆಯುತ್ತಿದೆ',
   paused: 'ನಿಲ್ಲಿಸಲಾಗಿದೆ',
+  typeProblemTab: 'ಮಾತನಾಡಿ / ಬರೆಯಿರಿ',
+  scanManualTab: 'ಮ್ಯಾನುಯಲ್ / ಫೋಟೋ ಸ್ಕ್ಯಾನ್',
+  uploadManualTitle: 'ಮ್ಯಾನುಯಲ್ PDF ಅಥವಾ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ (Document AI)',
+  uploadManualHint: 'PDF, PNG, JPEG, TIFF, ಅಥವಾ DOCX — ಮುದ್ರಿತ ಅಥವಾ ಕೈಬರಹ',
+  scanAndGenerateBtn: 'ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಧ್ವನಿ ಪಾಠ ರಚಿಸಿ',
+  scanningManualBtn: 'ದಾಖಲೆ ಓದಿ ಧ್ವನಿ ಪಾಠ ತಯಾರಾಗುತ್ತಿದೆ...',
 };
 
 const ML: Record<UiKey, string> = {
@@ -662,6 +716,12 @@ const ML: Record<UiKey, string> = {
   listenAnswer: 'ഉത്തരം കേൾക്കുക',
   playing: 'നടക്കുന്നു',
   paused: 'നിർത്തി',
+  typeProblemTab: 'സംസാരിക്കുക / എഴുതുക',
+  scanManualTab: 'മാനുവൽ / ഫോട്ടോ സ്കാൻ',
+  uploadManualTitle: 'മാനുവൽ PDF അല്ലെങ്കിൽ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക (Document AI)',
+  uploadManualHint: 'PDF, PNG, JPEG, TIFF, അല്ലെങ്കിൽ DOCX — പ്രിന്റഡ് അല്ലെങ്കിൽ കൈയെഴുത്ത്',
+  scanAndGenerateBtn: 'സ്കാൻ ചെയ്ത് വോയ്‌സ് പാഠം ഉണ്ടാക്കുക',
+  scanningManualBtn: 'രേഖ വായിച്ച് വോയ്‌സ് പാഠം തയ്യാറാകുന്നു...',
 };
 
 const PA: Record<UiKey, string> = {
@@ -728,6 +788,12 @@ const PA: Record<UiKey, string> = {
   listenAnswer: 'ਜਵਾਬ ਸੁਣੋ',
   playing: 'ਚੱਲ ਰਿਹਾ ਹੈ',
   paused: 'ਰੁਕਿਆ ਹੋਇਆ',
+  typeProblemTab: 'ਬੋਲੋ ਜਾਂ ਲਿਖੋ',
+  scanManualTab: 'ਮੈਨੂਅਲ / ਫੋਟੋ ਸਕੈਨ',
+  uploadManualTitle: 'ਮੈਨੂਅਲ PDF ਜਾਂ ਫੋਟੋ ਅੱਪਲੋਡ ਕਰੋ (Document AI)',
+  uploadManualHint: 'PDF, PNG, JPEG, TIFF, ਜਾਂ DOCX — ਪ੍ਰਿੰਟਡ ਜਾਂ ਹੱਥ-ਲਿਖਤ',
+  scanAndGenerateBtn: 'ਸਕੈਨ ਕਰਕੇ ਵੌਇਸ ਪਾਠ ਬਣਾਓ',
+  scanningManualBtn: 'ਦਸਤਾਵੇਜ਼ ਪੜ੍ਹ ਕੇ ਵੌਇਸ ਪਾਠ ਬਣ ਰਿਹਾ ਹੈ...',
 };
 
 const OD: Record<UiKey, string> = {
@@ -794,6 +860,12 @@ const OD: Record<UiKey, string> = {
   listenAnswer: 'ଉତ୍ତର ଶୁଣନ୍ତୁ',
   playing: 'ଚାଲୁଛି',
   paused: 'ଅଟକିଛି',
+  typeProblemTab: 'କୁହନ୍ତୁ କିମ୍ବା ଲେଖନ୍ତୁ',
+  scanManualTab: 'ମାନୁଆଲ୍ / ଫଟୋ ସ୍କାନ୍',
+  uploadManualTitle: 'ମାନୁଆଲ୍ PDF କିମ୍ବା ଫଟୋ ଅପଲୋଡ୍ କରନ୍ତୁ (Document AI)',
+  uploadManualHint: 'PDF, PNG, JPEG, TIFF, କିମ୍ବା DOCX — ପ୍ରିଣ୍ଟେଡ୍ କିମ୍ବା ହସ୍ତଲିଖିତ',
+  scanAndGenerateBtn: 'ସ୍କାନ୍ କରି ଭଏସ୍ ପାଠ ତିଆରି କରନ୍ତୁ',
+  scanningManualBtn: 'ଦସ୍ତାବେଜ ପଢ଼ି ଭଏସ୍ ପାଠ ତିଆରି ହେଉଛି...',
 };
 
 const TRANSLATIONS: Record<string, Record<UiKey, string>> = {

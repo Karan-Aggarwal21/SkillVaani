@@ -78,6 +78,32 @@ class GenerateLessonDto {
   languageCode: string;
 }
 
+class GenerateFromDocumentDto {
+  @IsString()
+  @IsNotEmpty()
+  languageCode: string;
+
+  @IsOptional()
+  @IsString()
+  niche?: string;
+
+  @IsOptional()
+  @IsString()
+  equipmentType?: string;
+
+  @IsOptional()
+  @IsString()
+  brand?: string;
+
+  @IsOptional()
+  @IsString()
+  problem?: string;
+
+  @IsOptional()
+  @IsString()
+  contentType?: 'printed' | 'handwritten' | 'mixed';
+}
+
 @Controller('api')
 export class LearningController {
   constructor(
@@ -98,6 +124,16 @@ export class LearningController {
     @Body() dto: GenerateLessonDto,
   ) {
     return this.generator.generate({ ...dto, file });
+  }
+
+  @Post('lessons/from-document')
+  @HttpCode(HttpStatus.CREATED)
+  @UseInterceptors(FileInterceptor('file'))
+  generateFromDocument(
+    @UploadedFile() file: Express.Multer.File,
+    @Body() dto: GenerateFromDocumentDto,
+  ) {
+    return this.generator.generateFromDocument({ ...dto, file });
   }
 
   @Post('ask')

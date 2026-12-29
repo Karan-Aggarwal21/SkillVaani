@@ -90,6 +90,11 @@ export const skillVaaniApi = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     }),
+  generateLessonFromDocument: (form: FormData) =>
+    apiFetch<Lesson>('/lessons/from-document', {
+      method: 'POST',
+      body: form,
+    }),
   transcribeAudio: (blob: Blob, languageCode: string) => {
     const form = new FormData();
     form.append('file', blob, 'recording.webm');
