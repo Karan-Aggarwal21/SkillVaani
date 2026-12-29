@@ -31,11 +31,13 @@ export function AppShell({
       }
     });
     observer.observe(el);
+    const transport = main.current?.querySelector('.transport');
+    if (transport) observer.observe(transport);
     return () => {
       observer.disconnect();
       document.body.style.removeProperty('--dock');
     };
-  }, []);
+  }, [view, !!player]);
   useEffect(() => {
     window.scrollTo(0, 0);
     main.current?.focus({ preventScroll: true });
