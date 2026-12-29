@@ -7,6 +7,7 @@ import { CoursesService } from '../courses/courses.service';
 import { Lesson } from '../courses/course.types';
 import { CommunityService } from '../community/community.service';
 import { SupabaseService } from '../database/supabase.service';
+import { SarvamDocAiService } from '../sarvam/sarvam-doc-ai.service';
 import { SarvamLlmService } from '../sarvam/sarvam-llm.service';
 import { SarvamService } from '../sarvam/sarvam.service';
 import { WebSearchService } from './web-search.service';
@@ -76,6 +77,7 @@ export class LessonGeneratorService implements OnModuleInit {
     private readonly community: CommunityService,
     private readonly sarvam: SarvamService,
     private readonly llm: SarvamLlmService,
+    private readonly docAi: SarvamDocAiService,
     private readonly supabase: SupabaseService,
     private readonly webSearch: WebSearchService,
   ) {
@@ -191,6 +193,38 @@ export class LessonGeneratorService implements OnModuleInit {
     return this.lessons.find((l) => l.id === lessonId);
   }
 
+  async generateFromDocument(input: {
+    file: Express.Multer.File;
+    languageCode: string;
+    niche?: string;
+    equipmentType?: string;
+    brand?: string;
+    problem?: string;
+    contentType?: 'printed' | 'handwritten' | 'mixed';
+  }): Promise<GeneratedLesson> {
+    const lang = this.courses.getLanguage(input.languageCode);
+    if (!lang) throw new BadRequestException(`Unsupported language_code: ${input.languageCode}`);
+
+    const parsed = await this.docAi.parseDocument(
+      input.file,
+      'en-IN',
+      input.contentType ?? 'mixed',
+    );
+
+    const focusPrompt =
+      (input.problem ?? '').trim() ||
+      'Explain the key instructions, specs, error codes, and safety steps from this document.';
+
+    const context: EquipmentContext = {
+      niche: (input.niche ?? '').trim() || 'Technical Manual',
+      equipmentType: (input.equipmentType ?? '').trim() || parsed.filename,
+      brand: input.brand?.trim() || undefined,
+      problem: `${focusPrompt}\n\n[Extracted from ${parsed.filename}]\n${parsed.text}`,
+    };
+
+    return this.generateFromContext(context, lang, { documentOnly: true });
+  }
+
   async generate(input: {
     niche: string;
     equipmentType: string;
@@ -226,12 +260,24 @@ export class LessonGeneratorService implements OnModuleInit {
       problem,
     };
 
-    const communityTips = await this.community.searchRelevant(
-      `${context.equipmentType} ${context.model ?? ''} ${context.problem}`,
-      context.niche,
-      context.brand,
-      3,
-    );
+    return this.generateFromContext(context, lang, { documentOnly: true });
+  }
+
+  private async generateFromContext(
+    context: EquipmentContext,
+    lang: { code: string; label: string; sublabel: string },
+    options: { documentOnly?: boolean } = {},
+  ): Promise<GeneratedLesson> {
+    const isDocOnly = Boolean(options.documentOnly);
+
+    const communityTips = isDocOnly
+      ? []
+      : await this.community.searchRelevant(
+          `${context.equipmentType} ${context.model ?? ''} ${context.problem}`,
+          context.niche,
+          context.brand,
+          3,
+        );
 
     const communityBlock = communityTips.length
       ? communityTips
@@ -242,10 +288,12 @@ export class LessonGeneratorService implements OnModuleInit {
           .join('\n')
       : 'None available yet for this exact model.';
 
-    const webResults = await this.webSearch.search(
-      [context.brand, context.model, context.equipmentType, context.problem].filter(Boolean).join(' '),
-      'Verify technical specifications, common faults, and repair guidance for this exact equipment before writing a vocational lesson',
-    );
+    const webResults = isDocOnly
+      ? []
+      : await this.webSearch.search(
+          [context.brand, context.model, context.equipmentType, context.problem].filter(Boolean).join(' '),
+          'Verify technical specifications, common faults, and repair guidance for this exact equipment before writing a vocational lesson',
+        );
     const webBlock = webResults.length
       ? webResults
           .slice(0, 5)
@@ -253,30 +301,32 @@ export class LessonGeneratorService implements OnModuleInit {
           .join('\n')
       : 'None available — do not invent model-specific facts or numbers.';
 
-    // Stage 1: Research LLM (grounded in web evidence + field expert tips)
-    const researchPrompt = [
-      `Niche: ${context.niche}`,
-      `Equipment: ${context.equipmentType}`,
-      `Brand: ${context.brand ?? 'Unspecified'}`,
-      `Model: ${context.model ?? 'Unspecified'}`,
-      `Manufacturing Year: ${context.manufacturingYear ?? 'Unspecified'}`,
-      `Learner Goal / Problem: ${context.problem}`,
-      `Verified Field Expert Tips:\n${communityBlock}`,
-      `Web Search Evidence:\n${webBlock}`,
-    ].join('\n');
+    // Stage 1: Research LLM (strictly grounded in document text when documentOnly, else web + community)
+    const researchPrompt = isDocOnly
+      ? `Uploaded Document (${context.equipmentType}):\n${context.problem}`
+      : [
+          `Niche: ${context.niche}`,
+          `Equipment: ${context.equipmentType}`,
+          `Brand: ${context.brand ?? 'Unspecified'}`,
+          `Model: ${context.model ?? 'Unspecified'}`,
+          `Manufacturing Year: ${context.manufacturingYear ?? 'Unspecified'}`,
+          `Learner Goal / Problem: ${context.problem}`,
+          `Verified Field Expert Tips:\n${communityBlock}`,
+          `Web Search Evidence:\n${webBlock}`,
+        ].join('\n');
+
+    const researchSystemPrompt = isDocOnly
+      ? 'You are the SkillVaani Document Analyst LLM. Analyze ONLY the uploaded document text and the user question provided. Do NOT add outside topics, unrelated trades, or external information not present in the document. Return ONLY valid JSON with keys: technicalSummary (string), safetyWarnings (string[]), components (array of {name, role}), diagnosticSteps (string[]), commonPitfalls (string[]), sources (string[]), unverified (boolean). Stick strictly to facts present in the document.'
+      : 'You are the SkillVaani Technical Research LLM for Indian vocational technicians. Return ONLY valid JSON with keys: technicalSummary (string), safetyWarnings (string[]), components (array of {name, role}), diagnosticSteps (string[]), commonPitfalls (string[]), sources (string[] of URLs actually used), unverified (boolean). Base every model-specific fact, pressure, rating, or year claim ONLY on the provided Web Search Evidence or relevant Verified Field Expert Tips. Ignore expert tips about unrelated equipment. If exact specs are absent, state clearly that they are unavailable instead of guessing. Set unverified to true ONLY when you must rely on general knowledge without supporting evidence; when the general diagnosis is grounded in provided sources and unknown specs are stated as unavailable, set unverified to false. Never fabricate numbers or product details.';
 
     const researchRes = await this.llm.chatComplete({
       model: this.env.researchModel,
       maxTokens: 1800,
-      temperature: 0.3,
+      temperature: isDocOnly ? 0.15 : 0.3,
       reasoningEffort: 'none',
       jsonMode: true,
       messages: [
-        {
-          role: 'system',
-          content:
-            'You are the SkillVaani Technical Research LLM for Indian vocational technicians. Return ONLY valid JSON with keys: technicalSummary (string), safetyWarnings (string[]), components (array of {name, role}), diagnosticSteps (string[]), commonPitfalls (string[]), sources (string[] of URLs actually used), unverified (boolean). Base every model-specific fact, pressure, rating, or year claim ONLY on the provided Web Search Evidence or relevant Verified Field Expert Tips. Ignore expert tips about unrelated equipment. If exact specs are absent, state clearly that they are unavailable instead of guessing. Set unverified to true ONLY when you must rely on general knowledge without supporting evidence; when the general diagnosis is grounded in provided sources and unknown specs are stated as unavailable, set unverified to false. Never fabricate numbers or product details.',
-        },
+        { role: 'system', content: researchSystemPrompt },
         { role: 'user', content: researchPrompt },
       ],
     });
